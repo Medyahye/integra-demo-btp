@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Chantiers BTP (démo) – Integra Solutions</title>
+<meta name="description" content="Démonstration (données fictives) : suivi de chantiers, stock de matériaux, pointage des ouvriers et devis pour une entreprise de BTP, par Integra Solutions.">
+<style>
+:root{
+  --bg:#ffffff; --surface:#ffffff; --ink:#1f2328; --muted:#646a73; --line:#e3e5e8; --line2:#cdd1d6; --hover:#f4f5f6;
+  --accent:#00796b; --accent-d:#005a4f; --accent-l:#e3f1ef; --accent-m:#a9d4cd;
+  --bad:#b3261c; --warn:#a15c00; --ok:#3b7d4f;
+  --radius:12px; --side:244px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Roboto,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:hidden}
+h1,h2,h3{margin:0;line-height:1.25}
+h1{font-size:1.5rem;font-weight:400}
+h2{font-size:1rem;font-weight:500}
+h3{font-size:.95rem;font-weight:500}
+a{color:var(--accent-d)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::placeholder{color:var(--muted);opacity:1}
+.ico{width:24px;height:24px;fill:currentColor;stroke:none;flex:none}
+.ico.sm{width:20px;height:20px}
+.ico.lg{width:48px;height:48px}
+
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:8px}
+.logo{display:flex;gap:12px;align-items:center;padding:0 8px 16px;font-weight:500;font-size:.94rem;line-height:1.25}
+.logo small{display:block;font-weight:400;color:var(--muted);font-size:.76rem}
+.logo-mark{width:40px;height:40px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:14px;padding:0 14px;height:44px;border-radius:22px;color:var(--ink);text-decoration:none;font-weight:500;font-size:.94rem}
+.nav a:hover{background:var(--hover)}
+.nav a.active{background:var(--accent-l);color:var(--accent-d)}
+.nav .cnt{margin-left:auto;color:var(--muted);font-size:.84rem;font-weight:500}
+.nav a.active .cnt{color:var(--accent-d)}
+.side-foot{margin-top:auto;padding:0 12px 4px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.demo-badge{display:inline-block;border:1px solid var(--line2);border-radius:6px;padding:2px 8px;font-size:.72rem;color:var(--muted);white-space:nowrap;background:#fff}
+.main{padding:32px 40px 24px;min-width:0}
+.wrap{max-width:1140px;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.topbar h1{flex:1;min-width:0;overflow-wrap:anywhere}
+.mobile-brand{display:none}
+.bottom-nav{display:none}
+.notice{border:1px solid var(--accent-m);background:var(--accent-l);color:var(--accent-d);border-radius:10px;padding:8px 14px;font-size:.84rem;margin-bottom:18px;overflow-wrap:anywhere}
+.notice.warn{border-color:#ecd3a8;background:#fdf6e8;color:#6e4300}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;min-width:0}
+.card+.card{margin-top:16px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.card-h .sub{color:var(--muted);font-size:.86rem}
+.card-h .grow{flex:1;min-width:0}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));margin-bottom:16px}
+.kpi{display:block;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 24px 16px 16px;text-align:left;min-width:0}
+.kpi{color:inherit;text-decoration:none}
+.kpi[data-go]{cursor:pointer}
+.kpi[data-go]:hover{background:var(--hover)}
+.kpi .l{color:var(--muted);font-size:.84rem}
+.kpi .v{font-size:1.5rem;font-weight:400;margin-top:4px;line-height:1.2;overflow-wrap:anywhere}
+.kpi .s{color:var(--muted);font-size:.8rem;margin-top:2px;overflow-wrap:anywhere}
+.two{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
+.info div{min-width:0;overflow-wrap:anywhere}
+.info span{display:block;color:var(--muted);font-size:.78rem}
+.info b{font-weight:500}
+a.btn{text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:20px;padding:0 18px;font-weight:500;min-height:40px;font-size:.92rem}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-d);border-color:var(--accent-d)}
+.btn.text{border-color:transparent;background:transparent;color:var(--accent-d);padding:0 12px}
+.btn.text:hover{background:var(--accent-l)}
+.btn.danger,.btn.text.danger{color:var(--bad)}
+.btn.text.danger:hover{background:#fdecea}
+.btn.sm{padding:0 12px;min-height:32px;font-size:.86rem;border-radius:16px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:.8rem;white-space:nowrap;color:var(--muted);background:#fff}
+.badge.bad,.badge.warn,.badge.ok{color:var(--ink)}
+.badge.bad:before,.badge.warn:before,.badge.ok:before{content:"";width:8px;height:8px;border-radius:50%;flex:none}
+.badge.bad:before{background:var(--bad)}
+.badge.warn:before{background:#d96b00}
+.badge.ok:before{background:var(--ok)}
+.badges{display:flex;gap:5px;flex-wrap:wrap}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:flex-end}
+.filters .field{flex:1;min-width:150px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.8rem;color:var(--muted)}
+.inp{border:1px solid var(--line2);border-radius:8px;padding:8px 12px;background:#fff;min-height:40px;width:100%;min-width:0}
+.inp:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+.bad{color:var(--bad)!important}
+.warn{color:var(--warn)}
+.okc{color:var(--ok)}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.seg a,.seg button{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:0 14px;min-height:36px;font-size:.88rem;font-weight:500;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.seg a:hover,.seg button:hover{background:var(--hover)}
+.seg a.on,.seg button.on{background:var(--accent-l);color:var(--accent-d);border-color:var(--accent-l)}
+.muted{color:var(--muted)}
+.small{font-size:.84rem}
+.right{text-align:right}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.empty .ico{color:var(--line2)}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--accent-d);text-decoration:none;font-weight:500;font-size:.9rem;margin-bottom:8px;min-height:32px}
+.sep{height:16px}
+
+table.rt{width:100%;border-collapse:collapse}
+.rt th{text-align:left;font-size:.8rem;font-weight:500;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rt td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rt tbody tr:last-child td{border-bottom:0}
+.rt tbody tr:hover{background:var(--hover)}
+.rt .pn{font-weight:500}
+.rt .ps{color:var(--muted);font-size:.82rem}
+.rt td,.rt .pn,.rt .ps{overflow-wrap:anywhere;min-width:0}
+.rt .acts{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+.rt .th-r,.rt td.right{text-align:right}
+.rt tfoot td{font-weight:500;border-top:2px solid var(--line2);border-bottom:0}
+.rt tr.sub td{background:var(--hover);font-weight:500}
+
+.bar-bg{height:8px;background:var(--hover);border-radius:99px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.bar-fg{height:100%;background:var(--accent);border-radius:99px}
+.bar-fg.warn{background:#d96b00}.bar-fg.bad{background:var(--bad)}
+.bar-mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.pb{display:flex;align-items:center;gap:8px;min-width:120px}
+.pb .bar-bg{flex:1}
+.pb b{font-weight:500;font-size:.84rem;min-width:40px;text-align:right}
+.chart{width:100%}
+.chart svg{display:block;width:100%;height:auto}
+.chart .bar{fill:var(--accent-m);cursor:pointer}
+.chart .bar.today{fill:var(--accent)}
+.chart .bar:hover,.chart .bar.sel{fill:var(--accent-d)}
+.chart text{font-size:10px;fill:#646a73}
+.chart-info{font-size:.88rem;color:var(--muted);min-height:24px;margin-bottom:6px}
+.chart-info b{color:var(--ink);font-weight:500}
+.alerts{display:flex;flex-direction:column}
+.al{display:flex;gap:14px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);align-items:center;width:100%;background:none;text-align:left;text-decoration:none;color:var(--ink)}
+.al:last-child{border-bottom:0}
+.al:hover{background:var(--hover)}
+.al .ai{flex:none;display:grid;place-items:center}
+.al .ai.bad{color:var(--bad)}
+.al .ai.warn{color:#c26a00}
+.al .ai.mute{color:var(--muted)}
+.al .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.al .tx b{display:block;font-weight:500;font-size:.92rem}
+.al .tx span{color:var(--muted);font-size:.82rem}
+
+/* planning */
+.g-row{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.g-row.lot{background:var(--hover);padding:6px 8px;font-weight:500;border-radius:6px;margin-top:8px;border-bottom:0}
+.g-l{min-width:0;overflow-wrap:anywhere;font-size:.88rem}
+.g-l span{display:block;color:var(--muted);font-size:.76rem}
+.g-t{position:relative;height:24px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),var(--line) calc(10% - 1px),var(--line) 10%)}
+.g-t i{position:absolute;display:block;border-radius:3px}
+.g-p{top:2px;height:8px;background:var(--accent-m)}
+.g-r{top:12px;height:9px;background:var(--accent)}
+.g-r.late{background:var(--bad)}
+.g-n{top:0;bottom:0;width:2px;background:var(--ink);border-radius:0!important}
+.g-key{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.g-key i{display:inline-block;width:18px;height:8px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+/* pointage */
+.seg3{display:flex;gap:4px}
+.seg3 button{border:1px solid var(--line2);background:#fff;border-radius:8px;min-height:36px;min-width:44px;padding:0 10px;font-weight:500;font-size:.86rem}
+.seg3 button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg3 button.a[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+.seg3 button[disabled]{opacity:.4;cursor:not-allowed}
+.hsin{width:72px;min-height:36px;padding:4px 8px}
+.strip{display:flex;gap:2px;flex-wrap:wrap}
+.strip i{font-style:normal;width:22px;height:22px;border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;font-size:.68rem;color:var(--muted)}
+.strip i.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.strip i.h{background:var(--accent-m);border-color:var(--accent-m);color:var(--accent-d)}
+.strip i.a{background:#fdecea;border-color:#f3c6c1;color:var(--bad)}
+
+/* modales */
+.overlay{position:fixed;inset:0;background:rgba(31,35,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:760px;max-height:92vh;overflow:auto;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.modal.narrow{max-width:460px}
+.modal.wide{max-width:900px}
+.modal-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:3}
+.modal-b{padding:18px 20px}
+.modal-f{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form .full{grid-column:1/-1}
+.err{color:var(--bad);font-size:.88rem}
+.modal-b .err:not(:empty){position:sticky;top:68px;z-index:2;background:#fdecea;border:1px solid #f3c6c1;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.inp.invalid{border-color:var(--bad);outline:2px solid #fdecea}
+.x{border:0;background:transparent;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;color:var(--muted)}
+.x:hover{background:var(--hover)}
+.lrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-bottom:8px}
+.toasts{position:fixed;left:24px;bottom:24px;display:flex;flex-direction:column;gap:8px;z-index:80;width:max-content;max-width:calc(100vw - 48px)}
+.toast{background:#2b2f33;color:#fff;padding:11px 16px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.25);font-size:.9rem}
+.toast.err{background:#8c1d18}
+
+.foot{margin-top:40px;padding:16px 0 8px;border-top:1px solid var(--line);display:flex;gap:12px 16px;justify-content:space-between;flex-wrap:wrap;align-items:center;font-size:.84rem;color:var(--muted);overflow-wrap:anywhere}
+.foot .btns{gap:4px}
+
+.recov{max-width:560px;margin:12vh auto;padding:0 20px}
+.recov .card{padding:28px}
+.recov p{color:var(--muted)}
+
+/* rapports (feuilles A4) */
+.sheet{overflow-wrap:anywhere;background:#fff;color:#000;border:1px solid var(--line2);border-radius:4px;padding:20px 22px;max-width:794px;margin:0 auto;font-size:13px;line-height:1.35}
+.sheet h2{font-size:18px;font-weight:600;margin:0 0 2px}
+.sheet h3{font-size:13px;margin:14px 0 4px;border-bottom:1px solid #000;padding-bottom:2px;font-weight:600}
+.sheet .sh-top{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px;flex-wrap:wrap}
+.sheet .sh-top small{display:block;font-size:11px;color:#333}
+.sheet .warnbox{border:2px solid #000;padding:6px 8px;font-weight:600;margin:0 0 12px;font-size:12px}
+.sheet table{width:100%;border-collapse:collapse;table-layout:auto;margin:4px 0}
+.sheet th,.sheet td{border:1px solid #777;padding:3px 5px;text-align:left;vertical-align:top;font-size:12px}
+.sheet th{background:#eee;font-weight:600}
+.sheet td.r,.sheet th.r{text-align:right;white-space:nowrap}
+.sheet td.c,.sheet th.c{text-align:center}
+.sheet tr.tot td{font-weight:700;background:#f3f3f3}
+.sheet .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;margin-bottom:6px}
+.sheet .kv span{color:#333}
+.sheet .sig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.sheet .sig div{border-top:1px solid #000;padding-top:4px;font-size:11px;min-height:60px}
+.sheet .ft{font-size:11px;border-top:1px solid #777;margin-top:12px;padding-top:6px}
+.sheet .sm{font-size:11px;color:#333}
+.sheet .mx td,.sheet .mx th{padding:2px 2px;text-align:center;font-size:10px}
+.sheet .mx td.n,.sheet .mx th.n{text-align:left;font-size:11px}
+#printRoot{display:none}
+.sheet .scroll{overflow-x:auto;max-width:100%}
+.rec .side,.rec .bottom-nav{display:none}.rec .app{display:block}
+@media print{.sheet .scroll{overflow:visible}}
+.rp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.rp-grid .card+.card{margin-top:0}
+
+@page{size:A4;margin:12mm}
+@media print{
+  html,body{background:#fff!important}
+  body>*:not(#printRoot){display:none!important}
+  #printRoot{display:block!important}
+  #printRoot .sheet{border:0;border-radius:0;padding:0;max-width:none;margin:0;font-size:10pt;line-height:1.3}
+  #printRoot .sheet h2{font-size:15pt}
+  #printRoot .sheet h3{font-size:11pt;break-after:avoid}
+  #printRoot .sheet th,#printRoot .sheet td{padding:3pt 4pt;font-size:9pt}
+  #printRoot .sheet .mx td,#printRoot .sheet .mx th{font-size:7.5pt;padding:2pt 1pt}
+  #printRoot .sheet tr,#printRoot .sheet .warnbox,#printRoot .sheet .sig{break-inside:avoid}
+  #printRoot .sheet thead{display:table-header-group}
+  #printRoot .sheet th,#printRoot .sheet tr.tot td{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+@media (max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}.info{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1280px){
+  table.rt.wide,table.rt.wide tbody,table.rt.wide tr,table.rt.wide td{display:block;width:100%}
+  .rt.wide thead,.rt.wide tfoot{display:none}
+}
+@media (max-width:1100px){
+  table.rt,.rt tbody,.rt tr,.rt td{display:block;width:100%}
+  .rt thead,.rt tfoot{display:none}
+}
+.cardmode tr,.rt tr{}
+@media (max-width:1280px){
+  .rt.wide tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 14px;background:#fff}
+  .rt.wide td{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;text-align:right}
+  .rt.wide td:last-child{border-bottom:0}
+  .rt.wide td:before{content:attr(data-label);color:var(--muted);font-size:.78rem;text-align:left;flex:none;max-width:45%}
+  .rt.wide td.first{display:block;text-align:left}
+  .rt.wide td.first:before,.rt.wide td.act:before{display:none}
+  .rt.wide td.act{justify-content:flex-end}
+  .rt.wide tbody tr:hover{background:#fff}
+}
+@media (max-width:1100px){
+  .rt tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 14px;background:#fff}
+  .rt td{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;text-align:right}
+  .rt td:last-child{border-bottom:0}
+  .rt td:before{content:attr(data-label);color:var(--muted);font-size:.78rem;text-align:left;flex:none;max-width:45%}
+  .rt td.first{display:block;text-align:left}
+  .rt td.first:before,.rt td.act:before{display:none}
+  .rt td.act{justify-content:flex-end}
+  .rt tbody tr:hover{background:#fff}
+  .rt .pb{min-width:0;width:60%}
+  .rt .badges{justify-content:flex-end}
+}
+@media (min-width:700px) and (max-width:1280px){.rt.wide tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rt.wide tr{margin-bottom:0!important}}
+@media (min-width:700px) and (max-width:1100px){.rt tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rt tr{margin-bottom:0!important}}
+@media (max-width:900px){
+  a.pn,.back,.rt td a.lk{display:inline-flex;align-items:center;min-height:44px}
+  .app{display:block}
+  .side{display:none}
+  .main{padding:14px 16px 100px}
+  .mobile-brand{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:16px}
+  .mobile-brand .logo{padding:0}
+  .mobile-brand .demo-badge{margin-left:auto}
+  .bottom-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:40;padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+  .bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--muted);font-size:.64rem;font-weight:500;padding:4px 0;position:relative;min-width:0;min-height:56px;justify-content:center}
+  .bottom-nav a .ico{width:22px;height:22px;padding:0}
+  .bottom-nav a.active{color:var(--accent-d)}
+  .bottom-nav a.active .ico{background:var(--accent-l);border-radius:12px;width:44px;height:26px;padding:3px 11px;box-sizing:border-box}
+  .bottom-nav .cnt{position:absolute;top:0;right:calc(50% - 24px);background:var(--bad);color:#fff;border-radius:99px;font-size:.62rem;padding:0 5px;line-height:16px;font-weight:500}
+  h1{font-size:1.3rem}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:14px}
+  .kpi .v{font-size:1.2rem}
+  .card{padding:16px}
+  .form{grid-template-columns:minmax(0,1fr)}
+  .toasts{left:16px;right:16px;bottom:84px;width:auto;max-width:none}
+  .btn{min-height:44px}
+  .btn.sm{min-height:44px}
+  .seg a,.seg button{min-height:44px}
+  .seg3 button{min-height:44px}
+  .inp{min-height:48px}
+  .hsin{min-height:44px}
+  .x{width:44px;height:44px}
+  .info{grid-template-columns:minmax(0,1fr)}
+  .g-row{grid-template-columns:minmax(0,1fr);gap:4px}
+  .lrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .lrow .art{grid-column:1/-1}
+  .sheet{padding:14px 12px;font-size:12px}
+  .sheet .kv,.sheet .sig{grid-template-columns:minmax(0,1fr)}
+  .sheet .scroll{overflow-x:auto}
+  .rt .acts .btn{min-height:44px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-dash" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></symbol>
+<symbol id="i-site" viewBox="0 0 24 24"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4l16-.02V7z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+<symbol id="i-del" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+</defs></svg>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="logo"><span class="logo-mark"><svg class="ico"><use href="#i-site"/></svg></span><span>BâtiDémo SARL<small>Entreprise fictive</small></span></div>
+    <nav class="nav" id="nav" aria-label="Navigation principale"></nav>
+    <div class="side-foot"><span class="demo-badge">Données fictives</span><span class="small muted">Démo Integra Solutions</span></div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<div id="modalRoot"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="printRoot"></div>
+<script>
+'use strict';
+(function(){
+const KEY='integra.btp.demo.v1';
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const TODAY=()=>iso(new Date());
+const pdt=s=>{const a=s.split('-').map(Number);return new Date(Date.UTC(a[0],a[1]-1,a[2]))};
+const addD=(s,n)=>{const d=pdt(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const diffD=(a,b)=>Math.round((pdt(a)-pdt(b))/864e5);
+const fd=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'—';
+const fds=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'—';
+const validDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&!isNaN(pdt(s))&&pdt(s).toISOString().slice(0,10)===s;
+const nfi=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+const nfd=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2});
+const mru=n=>nfi.format(Math.round(n))+' MRU';
+const mn=n=>nfi.format(Math.round(n));
+const qf=n=>nfd.format(Math.round(n*1000)/1000);
+const pc=n=>(Math.round(n*10)/10).toString().replace('.',',')+' %';
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const r3=x=>Math.round(x*1000)/1000;
+const byId=(a,id)=>a.find(x=>x.id===id);
+const uid=p=>p+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+const ic=(n,c)=>'<svg class="ico '+(c||'')+'"><use href="#i-'+n+'"/></svg>';
+const METIERS=['maçon','ferrailleur','coffreur','manœuvre',"chef d'équipe","conducteur d'engin"];
+const TAUX={'maçon':2500,'ferrailleur':2400,'coffreur':2400,'manœuvre':1500,"chef d'équipe":3800,"conducteur d'engin":3500};
+const METEO=['Ensoleillé','Ensoleillé, forte chaleur','Vent de sable','Nuageux','Pluie légère'];
+const STAT_CH={prepa:'En préparation',cours:'En cours',termine:'Terminé'};
+const DV_ST={brouillon:'Brouillon',envoye:'Envoyé',accepte:'Accepté',refuse:'Refusé'};
+
+let S=null, mem=null, storageOK=true;
+
+function lsGet(){try{return localStorage.getItem(KEY)}catch(e){storageOK=false;return mem}}
+function lsSet(v){mem=v;try{localStorage.setItem(KEY,v)}catch(e){storageOK=false}}
+function lsDel(){mem=null;try{localStorage.removeItem(KEY)}catch(e){}}
+function save(){lsSet(JSON.stringify(S))}
+
+/* ---------- jeu de données fictives ---------- */
+function seed(){
+  const T=TODAY(), o=n=>addD(T,n);
+  let r=20261223;
+  const rnd=()=>{r=(Math.imul(r,1664525)+1013904223)>>>0;return r/4294967296};
+  const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+  const tk=(id,nom,poids,av,dp,fp,dr,fr)=>({id,nom,poids,av,dp:o(dp),fp:o(fp),dr:dr==null?'':o(dr),fr:fr==null?'':o(fr)});
+  const lot=(id,nom,montant,taches)=>({id,nom,montant,taches});
+  const D={meta:{fictif:true,v:1,base:T},params:{tva:16,retenue:5,majHS:25,hJour:8,couv:1}};
+  D.fournisseurs=[
+    {id:'f1',nom:'Ciments et Matériaux Démo (fictif)'},{id:'f2',nom:'Aciers Exemple SARL (fictif)'},
+    {id:'f3',nom:'Carrières et Agrégats Imaginaires (fictif)'},{id:'f4',nom:"Bois et Quincaillerie d'Exemple (fictif)"},
+    {id:'f5',nom:'Station Carburant Démo (fictif)'}];
+  const ART=[
+    ['a1','Ciment CPJ 42,5 (sac de 50 kg)','sac',125,'f1'],['a2','Fer à béton HA8 (barre de 12 m)','barre',185,'f2'],
+    ['a3','Fer à béton HA10 (barre de 12 m)','barre',290,'f2'],['a4','Fer à béton HA12 (barre de 12 m)','barre',420,'f2'],
+    ['a5','Sable 0/4','m³',480,'f3'],['a6','Gravier 5/15','m³',720,'f3'],['a7','Parpaing creux 15 cm','unité',14,'f3'],
+    ['a8','Bois de coffrage (planche 4 m)','pièce',190,'f4'],['a9','Fil à ligaturer','kg',65,'f4'],
+    ['a10','Gasoil (engins et groupes)','litre',40,'f5']];
+  D.articles=ART.map(a=>({id:a[0],nom:a[1],unite:a[2],pu:a[3],seuilD:0,fid:a[4]}));
+  /* bordereau de prix */
+  const BP=[['Terrassement','Fouilles en tranchée','m³',350],['Terrassement','Déblais-remblais compactés','m³',280],
+    ['Fondations','Béton de propreté dosé à 150 kg','m³',9800],['Béton armé','Béton armé en fondations (dosé à 350 kg)','m³',21500],
+    ['Béton armé','Béton armé en élévation (poteaux, poutres)','m³',24800],['Béton armé','Dalle pleine béton armé, ép. 15 cm','m²',3900],
+    ['Béton armé','Armatures HA façonnées et mises en œuvre','kg',78],['Béton armé','Coffrage ordinaire','m²',1450],
+    ['Maçonnerie','Maçonnerie de parpaings de 15','m²',1250],['Maçonnerie','Maçonnerie de parpaings de 20','m²',1450],
+    ['Revêtements','Enduit au mortier de ciment','m²',620],['Revêtements','Chape de mortier','m²',780],
+    ['Revêtements','Carrelage grès cérame fourni posé','m²',2900],['Revêtements','Peinture vinylique, 2 couches','m²',480],
+    ['Étanchéité','Étanchéité multicouche de terrasse','m²',2600],['Menuiserie','Porte intérieure bois fournie posée','unité',14500],
+    ['Menuiserie','Fenêtre aluminium fournie posée','unité',18000],['Clôtures','Mur de clôture en parpaings, H = 2 m','ml',7800],
+    ['Routes','Couche de fondation en graveleux non traité','m³',1900],['Routes','Bordure de trottoir en béton','ml',1100]];
+  D.bordereau=BP.map((b,i)=>({id:'bp'+(i+1),code:'BP-'+String(i+1).padStart(3,'0'),famille:b[0],lib:b[1],unite:b[2],pu:b[3]}));
+  const bpc=n=>D.bordereau[n-1];
+  let ln=0;
+  const L=(n,qte,pu)=>{const b=bpc(n);return {id:'dl'+(++ln),bp:b.id,des:b.lib,u:b.unite,qte,pu:pu==null?b.pu:pu}};
+  const LF=(des,u,qte,pu)=>({id:'dl'+(++ln),bp:'',des,u,qte,pu});
+  const dv=(id,num,objet,client,d,valid,statut,chantierId,lots)=>({id,num,objet,client,date:o(d),valid,statut,tva:16,chantierId:chantierId||'',lots});
+  D.devis=[
+    dv('d1','D-2026-001','École de 6 classes (exemple)','Programme Éducation Démo (fictif)',-95,30,'accepte','ch3',[
+      {id:'dq1',nom:'Terrassement et fondations',lignes:[L(1,380),L(3,30),L(4,95),L(7,8200),L(8,300)]},
+      {id:'dq2',nom:'Élévation',lignes:[L(5,60),L(7,6500),L(8,420),L(9,900),L(10,300),L(6,330),L(11,1900)]},
+      {id:'dq3',nom:'Charpente et toiture',lignes:[L(15,420),LF('Charpente métallique et couverture (forfait)','forfait',1,3200000)]},
+      {id:'dq4',nom:'Finitions',lignes:[L(13,600),L(14,2400),L(12,600),L(16,14),L(17,16)]}]),
+    dv('d2','D-2026-002','Villa R+1, clôture et aménagements (exemple)','M. Client Exemple (fictif)',-12,30,'envoye','',[
+      {id:'dq5',nom:'Clôture',lignes:[L(18,85),L(4,6)]},
+      {id:'dq6',nom:'Aménagements extérieurs',lignes:[L(2,140),L(19,90),L(20,120),L(12,180)]}]),
+    dv('d3','D-2026-003','Mur de clôture, 120 ml (exemple)','Société Logistique Démo (fictive)',-2,30,'brouillon','',[
+      {id:'dq7',nom:'Mur de clôture',lignes:[L(1,60),L(18,120)]}]),
+    dv('d4','D-2026-004','Dalle et hangar de stockage (exemple)','Coopérative Démo (fictive)',-20,30,'accepte','',[
+      {id:'dq8',nom:'Terrassement et dallage',lignes:[L(1,220),L(2,300),L(6,640),L(7,5200)]},
+      {id:'dq9',nom:'Structure et couverture',lignes:[L(5,18),L(8,180),L(9,260),LF('Charpente métallique et bardage (forfait)','forfait',1,2750000)]}]),
+    dv('d5','D-2026-005','Bureaux de chantier (exemple)','Entreprise Cliente Exemple (fictive)',-48,30,'refuse','',[
+      {id:'dq10',nom:'Bureaux',lignes:[L(9,210),L(11,420),L(13,90),L(14,420)]}])];
+  const dtot=(d,i)=>d.lots[i].lignes.reduce((s,l)=>s+Math.round(l.qte*l.pu),0);
+  const d1=D.devis[0];
+  /* chantiers */
+  const ch=(id,code,nom,moa,lieu,debut,fin,statut,budget,lots)=>({id,code,nom,moa,lieu,debut:o(debut),fin:o(fin),finReelle:'',statut,retenue:5,budget,couts:{moAvant:0,matAvant:0,autres:0},prevu:{},lots,journal:[],incidents:[],situations:[]});
+  const c1=ch('ch1','CH-01','Immeuble R+3, résidence (exemple)','Société Immobilière Exemple (fictive)','Nouakchott (site fictif)',-150,90,'cours',41000000,[
+    lot('l11','Terrassement et fondations',7200000,[tk('t111','Fouilles',30,100,-150,-130,-150,-128),tk('t112','Semelles et longrines',70,100,-130,-100,-128,-96)]),
+    lot('l12','Gros œuvre (structure)',18000000,[tk('t121','Poteaux et dalle du RDC',25,100,-100,-70,-96,-68),tk('t122','Étage 1',25,100,-70,-45,-68,-40),tk('t123','Étage 2',25,90,-45,-15,-40,null),tk('t124','Étage 3 et toiture-terrasse',25,35,-15,15,-5,null)]),
+    lot('l13','Maçonnerie et enduits',8400000,[tk('t131','Cloisons en parpaings',50,70,-60,10,-55,null),tk('t132','Enduits intérieurs',30,35,-20,30,-10,null),tk('t133','Enduits de façade',20,0,10,40,null,null)]),
+    lot('l14','Étanchéité et couverture',4200000,[tk('t141','Étanchéité de la terrasse',100,0,15,35,null,null)]),
+    lot('l15','Menuiseries',4800000,[tk('t151','Pose des menuiseries',100,10,20,50,-2,null)]),
+    lot('l16','Électricité et plomberie',6000000,[tk('t161','Réseaux encastrés',60,40,-30,30,-28,null),tk('t162','Appareillage et finitions',40,0,30,55,null,null)])]);
+  const c2=ch('ch2','CH-02','Route d’accès, lot voirie (exemple)','Agence Routière Imaginaire (fictive)','Nouakchott, périphérie (site fictif)',-100,80,'cours',27500000,[
+    lot('l21','Terrassement',9000000,[tk('t211','Décapage',30,100,-100,-80,-98,-78),tk('t212','Déblais-remblais',70,90,-85,-30,-80,null)]),
+    lot('l22','Couche de fondation',8400000,[tk('t221','Mise en œuvre du graveleux',100,50,-40,10,-30,null)]),
+    lot('l23','Chaussée et revêtement',10200000,[tk('t231','Revêtement bitumineux',100,0,5,60,null,null)]),
+    lot('l24','Drainage pluvial',3600000,[tk('t241','Caniveaux et ouvrages',100,25,-20,30,-10,null)])]);
+  const c3=ch('ch3','CH-03','École de 6 classes (exemple)','Programme Éducation Démo (fictif)','Nouakchott, zone périurbaine (site fictif)',-60,120,'cours',0,[
+    lot('l31','Terrassement et fondations',dtot(d1,0),[tk('t311','Fouilles',40,100,-60,-45,-58,-44),tk('t312','Fondations en béton armé',60,100,-45,-20,-44,-18)]),
+    lot('l32','Élévation',dtot(d1,1),[tk('t321','Poteaux et chaînages',40,70,-25,5,-18,null),tk('t322','Murs en parpaings',60,35,-15,30,-8,null)]),
+    lot('l33','Charpente et toiture',dtot(d1,2),[tk('t331','Charpente et couverture',100,0,25,60,null,null)]),
+    lot('l34','Finitions',dtot(d1,3),[tk('t341','Revêtements, peinture et menuiseries',100,0,60,110,null,null)])]);
+  c3.budget=Math.round(c3.lots.reduce((s,l)=>s+l.montant,0)*0.86/10000)*10000;
+  const c4=ch('ch4','CH-04','Entrepôt logistique (exemple)','Logistique Démo SA (fictive)','Nouakchott, zone industrielle (site fictive)'.replace('fictive','fictif'),-240,-20,'termine',14800000,[
+    lot('l41','Terrassement',2400000,[tk('t411','Terrassement général',100,100,-240,-215,-240,-212)]),
+    lot('l42','Structure métallique et dallage',9600000,[tk('t421','Dallage et structure',100,100,-215,-80,-212,-70)]),
+    lot('l43','Bardage et couverture',5200000,[tk('t431','Bardage, couverture et finitions',100,100,-80,-20,-70,-10)])]);
+  c4.finReelle=o(-10);
+  D.chantiers=[c1,c2,c3,c4];
+  /* situations (cumuls d'avancement par lot) */
+  c1.situations=[{id:'s11',n:1,date:o(-120),ret:5,tva:16,av:{l11:55}},{id:'s12',n:2,date:o(-75),ret:5,tva:16,av:{l11:100,l12:25}},{id:'s13',n:3,date:o(-30),ret:5,tva:16,av:{l11:100,l12:60,l13:10,l16:10}}];
+  c2.situations=[{id:'s21',n:1,date:o(-70),ret:5,tva:16,av:{l21:50}},{id:'s22',n:2,date:o(-35),ret:5,tva:16,av:{l21:85,l22:20}}];
+  c3.situations=[{id:'s31',n:1,date:o(-15),ret:5,tva:16,av:{l31:100}}];
+  c4.situations=[{id:'s41',n:1,date:o(-200),ret:5,tva:16,av:{l41:100,l42:20}},{id:'s42',n:2,date:o(-120),ret:5,tva:16,av:{l41:100,l42:100,l43:30}},{id:'s43',n:3,date:o(-10),ret:5,tva:16,av:{l41:100,l42:100,l43:100}}];
+  /* ouvriers */
+  const W=[['Moussa',"chef d'équipe",'permanent','ch1'],['Brahim','maçon','permanent','ch1'],['Ely','maçon','journalier','ch1'],['Abdallahi','maçon','journalier','ch1'],['Ousmane','ferrailleur','journalier','ch1'],['Samba','coffreur','journalier','ch1'],['Lemine','manœuvre','journalier','ch1'],['Yacoub','manœuvre','journalier','ch1'],
+    ['Hamady',"chef d'équipe",'permanent','ch2'],['Baba',"conducteur d'engin",'permanent','ch2'],['Hamoud',"conducteur d'engin",'journalier','ch2'],['Idrissa','manœuvre','journalier','ch2'],['Mamadou','manœuvre','journalier','ch2'],['Oumar','manœuvre','journalier','ch2'],
+    ['Ahmedou',"chef d'équipe",'permanent','ch3'],['Saleck','maçon','permanent','ch3'],['Tidjane','maçon','journalier','ch3'],['Isselmou','ferrailleur','journalier','ch3'],['Demba','coffreur','journalier','ch3'],['Hacen','manœuvre','journalier','ch3'],['Vall','manœuvre','journalier','ch3'],['Bouna','manœuvre','journalier','']];
+  D.ouvriers=W.map((w,i)=>({id:'o'+(i+1),nom:w[0]+' E.',metier:w[1],statut:w[2],taux:TAUX[w[1]],cid:w[3],actif:true}));
+  const NP=['o3','o14','o21']; /* non pointés aujourd'hui */
+  D.pointages=[];
+  const rest=d=>((d%7)+7)%7===6;
+  for(let d=-13;d<=0;d++){
+    if(rest(d))continue;
+    D.ouvriers.forEach(w=>{
+      if(!w.cid&&d%2)return;
+      if(d===0&&NP.includes(w.id))return;
+      const x=rnd();
+      const st=x<.86?'present':x<.93?'demi':'absent';
+      const hs=st==='present'&&rnd()<.25&&w.metier!=="chef d'équipe"?ri(1,3):0;
+      D.pointages.push({id:'p'+D.pointages.length,date:o(d),oid:w.id,cid:w.cid||'ch1',st,hs,taux:w.taux});
+    });
+  }
+  /* stock : simulation du registre */
+  const USE={ch1:{a1:[26,'l12'],a3:[18,'l12'],a4:[12,'l12'],a5:[3,'l13'],a6:[3,'l12'],a7:[110,'l13'],a8:[6,'l12'],a9:[3,'l12'],a10:[55,'l12']},
+    ch2:{a1:[9,'l24'],a5:[5,'l24'],a6:[16,'l22'],a10:[240,'l21']},
+    ch3:{a1:[20,'l32'],a2:[22,'l32'],a3:[10,'l32'],a5:[2.5,'l32'],a6:[2,'l32'],a7:[85,'l32'],a8:[5,'l32'],a9:[2,'l32'],a10:[30,'l31']}};
+  const dep={}, cs={ch1:{},ch2:{},ch3:{}};
+  D.bl=[];D.transferts=[];D.conso=[];
+  const need={};
+  Object.keys(USE).forEach(c=>Object.keys(USE[c]).forEach(a=>{need[a]=(need[a]||0)+USE[c][a][0]}));
+  const rq=(a,q)=>D.articles.find(x=>x.id===a).unite==='m³'?Math.max(.5,Math.round(q*2)/2):Math.max(1,Math.round(q));
+  const nbl={};
+  const doBL=(d,sup,arts,mult)=>{
+    const lignes=arts.map(a=>{const art=byId(D.articles,a);const q=rq(a,need[a]*mult);dep[a]=(dep[a]||0)+q;return {art:a,qte:q,pu:Math.round(art.pu*(.96+.08*rnd()))}});
+    nbl[sup]=(nbl[sup]||0)+1;
+    D.bl.push({id:'bl'+(D.bl.length+1),num:'BL-'+sup.toUpperCase()+'-'+String(100+nbl[sup]*7+ri(0,5)),date:o(d),fid:sup,lieu:'DEP',lignes});
+  };
+  for(let d=-44;d<=0;d++){
+    if(rest(d))continue;
+    if(d===-44)['f1','f2','f3','f4','f5'].forEach(s=>doBL(d,s,D.articles.filter(a=>a.fid===s).map(a=>a.id),18));
+    else ['f1','f2','f3','f4','f5'].forEach(s=>{
+      const arts=D.articles.filter(a=>a.fid===s&&(dep[a.id]||0)<need[a.id]*5).map(a=>a.id);
+      if(arts.length&&!(s==='f3'&&d>=-3)&&!(s==='f2'&&d>=-3))doBL(d,s,arts,14);
+    });
+    Object.keys(USE).forEach(c=>{
+      Object.keys(USE[c]).forEach(a=>{
+        const base=USE[c][a][0];
+        if((cs[c][a]||0)<base*2.5&&!(c==='ch2'&&a==='a1'&&d>=-4)){
+          const t=Math.min(dep[a]||0,rq(a,base*6));
+          if(t>0){dep[a]-=t;cs[c][a]=(cs[c][a]||0)+t;D.transferts.push({id:'tr'+(D.transferts.length+1),date:o(d),from:'DEP',to:c,art:a,qte:t})}
+        }
+      });
+    });
+    Object.keys(USE).forEach(c=>{
+      Object.keys(USE[c]).forEach(a=>{
+        const base=USE[c][a][0];
+        const q=rq(a,base*(.7+.6*rnd()));
+        if((cs[c][a]||0)>=q){cs[c][a]-=q;D.conso.push({id:'co'+(D.conso.length+1),date:o(d),lieu:c,lot:USE[c][a][1],art:a,qte:q,pu:byId(D.articles,a).pu})}
+      });
+    });
+  }
+  D.articles.forEach(a=>{
+    const l=D.bl.flatMap(b=>b.lignes.filter(x=>x.art===a.id));
+    const q=l.reduce((s,x)=>s+x.qte,0);
+    a.pu=Math.round(l.reduce((s,x)=>s+x.qte*x.pu,0)/q);
+    a.seuilD=Math.round((dep[a.id]||0)*.4);
+  });
+  byId(D.articles,'a6').seuilD=Math.ceil((dep.a6||0)+25);
+  byId(D.articles,'a3').seuilD=Math.ceil((dep.a3||0)+12);
+  /* consommation prévue à l'avancement et reprise des coûts */
+  const avCh=c=>{const m=c.lots.reduce((s,l)=>s+l.montant,0);return c.lots.reduce((s,l)=>{const w=l.taches.reduce((x,t)=>x+t.poids,0);return s+l.montant*(l.taches.reduce((x,t)=>x+t.poids*t.av,0)/w)},0)/m};
+  const RATIO={ch1:{a1:1.12,a3:1.0,a4:.98,a5:1.04,a6:1.0,a7:.96,a8:1.08,a9:1.0,a10:1.02},ch2:{a1:1.0,a5:.97,a6:1.15,a10:1.06},ch3:{a1:1.03,a2:1.0,a3:.99,a5:1.0,a6:1.0,a7:1.05,a8:.97,a9:1.0,a10:1.0}};
+  const FACT={ch1:.98,ch2:1.12,ch3:1.02,ch4:.95};
+  D.chantiers.forEach(c=>{
+    const av=c.statut==='termine'?100:avCh(c);
+    if(c.statut==='cours'){
+      Object.keys(RATIO[c.id]).forEach(a=>{
+        const sumC=D.conso.filter(x=>x.lieu===c.id&&x.art===a).reduce((s,x)=>s+x.qte,0);
+        if(!sumC)return;
+        const avant=Math.round(sumC*2.2), real=avant+sumC;
+        c.prevu[a]={p:Math.round(real/(av/100)/RATIO[c.id][a]),a:avant};
+      });
+    }
+    const mo=D.pointages.filter(p=>p.cid===c.id).reduce((s,p)=>s+Math.round(p.taux*(p.st==='present'?1:p.st==='demi'?.5:0)+(p.st==='absent'?0:p.hs*p.taux/8*1.25)),0);
+    const mat=D.conso.filter(x=>x.lieu===c.id).reduce((s,x)=>s+Math.round(x.qte*x.pu),0);
+    const target=c.budget*av/100*FACT[c.id];
+    const rest2=Math.max(0,target-mo-mat);
+    c.couts={moAvant:Math.round(rest2*.25/1000)*1000,matAvant:Math.round(rest2*.65/1000)*1000,autres:Math.round(rest2*.10/1000)*1000};
+  });
+  /* journal et incidents */
+  const FAITS={ch1:['Coulage du plancher haut de l’étage 2, réception du ferraillage par le conducteur de travaux.','Montage des cloisons en parpaings au 1er étage.','Ferraillage des poteaux de l’étage 3.','Coffrage de la dalle de l’étage 3, nettoyage du chantier.','Poursuite des cloisons et début des réseaux électriques encastrés.','Décoffrage de l’étage 2 et évacuation des gravats.'],
+    ch2:['Mise en œuvre du graveleux sur 180 ml, compactage.','Réglage de la plate-forme, contrôle des niveaux.','Pose des caniveaux (tronçon 2).','Arrêt partiel : engin en panne, location d’un engin de remplacement.','Épandage et compactage de la couche de fondation.','Contrôle de compacité (essai de plaque) : à refaire sur 40 ml.'],
+    ch3:['Coulage des poteaux de la classe 3 et 4.','Montage des murs en parpaings (classes 1 et 2).','Ferraillage des chaînages hauts.','Approvisionnement en parpaings, rangement du dépôt de chantier.','Maçonnerie des murs de la classe 5.','Décoffrage des poteaux, ragréage.']};
+  ['ch1','ch2','ch3'].forEach(c=>{
+    const cc=byId(D.chantiers,c);
+    for(let d=-7,k=0;d<=-1;d++){
+      if(rest(d))continue;
+      const eff=D.pointages.filter(p=>p.cid===c&&p.date===o(d)&&p.st!=='absent').length;
+      cc.journal.push({id:'j'+c+k,date:o(d),meteo:METEO[(k+(c==='ch2'?2:0))%4],effectif:eff,faits:FAITS[c][k%6],photos:ri(0,4)});
+      k++;
+    }
+  });
+  c1.incidents=[{id:'i11',date:o(-9),gravite:'mineur',texte:'Panne de la bétonnière : arrêt d’une demi-journée, remplacement par une bétonnière de réserve.',statut:'résolu'},
+    {id:'i12',date:o(-3),gravite:'moyen',texte:'Livraison de fer à béton retardée de deux jours par le fournisseur.',statut:'ouvert'}];
+  c2.incidents=[{id:'i21',date:o(-5),gravite:'majeur',texte:'Panne de la chargeuse principale : engin de remplacement loué, retard sur le planning.',statut:'ouvert'}];
+  return D;
+}
+
+/* ---------- chargement, décalage des dates, validation ---------- */
+function shiftDates(x,n){
+  if(Array.isArray(x)){for(let i=0;i<x.length;i++)x[i]=shiftDates(x[i],n);return x}
+  if(x&&typeof x==='object'){for(const k of Object.keys(x)){if(k==='meta')continue;x[k]=shiftDates(x[k],n)}return x}
+  if(typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&validDate(x))return addD(x,n);
+  return x;
+}
+function bad(m){throw new Error(m)}
+function numOK(v,min,max){return typeof v==='number'&&isFinite(v)&&v>=min&&v<=max}
+function validate(s){
+  if(!s||typeof s!=='object'||!s.meta||s.meta.fictif!==true||!validDate(s.meta.base))bad('structure');
+  const P=s.params;if(!P||!numOK(P.tva,0,100)||!numOK(P.retenue,0,100)||!numOK(P.majHS,0,300)||!numOK(P.hJour,1,24)||!numOK(P.couv,0,60))bad('paramètres');
+  ['chantiers','fournisseurs','articles','bl','transferts','conso','ouvriers','pointages','bordereau','devis'].forEach(k=>{if(!Array.isArray(s[k]))bad(k)});
+  const ids=(a,n)=>{const m=new Set();a.forEach(x=>{if(!x||typeof x.id!=='string'||m.has(x.id))bad('id '+n);m.add(x.id)});return m};
+  const sF=ids(s.fournisseurs,'f'),sA=ids(s.articles,'a'),sO=ids(s.ouvriers,'o'),sC=ids(s.chantiers,'c');ids(s.bordereau,'bp');ids(s.devis,'d');
+  s.fournisseurs.forEach(f=>{if(typeof f.nom!=='string')bad('f')});
+  s.articles.forEach(a=>{if(typeof a.nom!=='string'||typeof a.unite!=='string'||!numOK(a.pu,0,1e9)||!numOK(a.seuilD,0,1e9))bad('article')});
+  const lieu=l=>l==='DEP'||sC.has(l);
+  s.chantiers.forEach(c=>{
+    if(typeof c.nom!=='string'||!validDate(c.debut)||!validDate(c.fin)||c.fin<c.debut||!['prepa','cours','termine'].includes(c.statut)||!numOK(c.retenue,0,100)||!numOK(c.budget,0,1e12))bad('chantier');
+    if(c.finReelle!==''&&!validDate(c.finReelle))bad('fin réelle');
+    if(!c.couts||!numOK(c.couts.moAvant,0,1e12)||!numOK(c.couts.matAvant,0,1e12)||!numOK(c.couts.autres,0,1e12))bad('coûts');
+    if(!Array.isArray(c.lots)||!Array.isArray(c.journal)||!Array.isArray(c.incidents)||!Array.isArray(c.situations)||!c.prevu||typeof c.prevu!=='object')bad('chantier2');
+    const sl=ids(c.lots,'l');
+    c.lots.forEach(l=>{if(typeof l.nom!=='string'||!numOK(l.montant,0,1e12)||!Array.isArray(l.taches))bad('lot');ids(l.taches,'t');
+      l.taches.forEach(t=>{if(typeof t.nom!=='string'||!numOK(t.poids,0.01,1e6)||!numOK(t.av,0,100)||!validDate(t.dp)||!validDate(t.fp)||t.fp<t.dp)bad('tâche');
+        if(t.dr!==''&&!validDate(t.dr))bad('date réelle');if(t.fr!==''&&!validDate(t.fr))bad('date réelle');if(t.dr&&t.fr&&t.fr<t.dr)bad('dates réelles')})});
+    c.journal.forEach(j=>{if(!validDate(j.date)||typeof j.meteo!=='string'||!numOK(j.effectif,0,5000)||typeof j.faits!=='string'||!numOK(j.photos,0,500))bad('journal')});
+    c.incidents.forEach(i=>{if(!validDate(i.date)||typeof i.texte!=='string'||!['mineur','moyen','majeur'].includes(i.gravite)||!['ouvert','résolu'].includes(i.statut))bad('incident')});
+    let pd='',pa={};
+    c.situations.forEach((x,i)=>{if(!validDate(x.date)||x.n!==i+1||!numOK(x.ret,0,100)||!numOK(x.tva,0,100)||!x.av||typeof x.av!=='object')bad('situation');
+      if(x.date<pd)bad('dates des situations');pd=x.date;
+      Object.keys(x.av).forEach(k=>{if(!sl.has(k)||!numOK(x.av[k],0,100)||x.av[k]<(pa[k]||0))bad('avancement des situations');});
+      Object.keys(pa).forEach(k=>{if(!(k in x.av))bad('situation incomplète')});pa=x.av});
+    Object.keys(c.prevu).forEach(k=>{const p=c.prevu[k];if(!sA.has(k)||!p||!numOK(p.p,0,1e9)||!numOK(p.a,0,1e9))bad('prévu')});
+  });
+  s.bl.forEach(b=>{if(!validDate(b.date)||typeof b.num!=='string'||!sF.has(b.fid)||!lieu(b.lieu)||!Array.isArray(b.lignes)||!b.lignes.length)bad('bl');
+    b.lignes.forEach(l=>{if(!sA.has(l.art)||!numOK(l.qte,0.001,1e9)||!numOK(l.pu,0,1e9))bad('ligne bl')})});
+  const nums=new Set();s.bl.forEach(b=>{const k=b.fid+'|'+b.num.toLowerCase();if(nums.has(k))bad('bl en double');nums.add(k)});
+  s.transferts.forEach(t=>{if(!validDate(t.date)||!lieu(t.from)||!lieu(t.to)||t.from===t.to||!sA.has(t.art)||!numOK(t.qte,0.001,1e9))bad('transfert')});
+  s.conso.forEach(c=>{const ch=byId(s.chantiers,c.lieu);if(!validDate(c.date)||!ch||!sA.has(c.art)||!numOK(c.qte,0.001,1e9)||!numOK(c.pu,0,1e9)||!ch.lots.some(l=>l.id===c.lot))bad('consommation')});
+  s.ouvriers.forEach(w=>{if(typeof w.nom!=='string'||!w.nom||!METIERS.includes(w.metier)||!['journalier','permanent'].includes(w.statut)||!numOK(w.taux,1,1e7)||(w.cid&&!sC.has(w.cid))||typeof w.actif!=='boolean')bad('ouvrier')});
+  const seen=new Set();
+  s.pointages.forEach(p=>{if(!validDate(p.date)||!sO.has(p.oid)||!sC.has(p.cid)||!['present','demi','absent'].includes(p.st)||!numOK(p.hs,0,12)||!numOK(p.taux,1,1e7))bad('pointage');
+    const k=p.date+'|'+p.oid;if(seen.has(k))bad('pointage en double');seen.add(k);if(p.st==='absent'&&p.hs>0)bad('heures sup. sur absence')});
+  s.bordereau.forEach(b=>{if(typeof b.code!=='string'||typeof b.lib!=='string'||typeof b.unite!=='string'||!numOK(b.pu,0,1e9))bad('bordereau')});
+  s.devis.forEach(d=>{if(typeof d.num!=='string'||!validDate(d.date)||!numOK(d.valid,0,3650)||!['brouillon','envoye','accepte','refuse'].includes(d.statut)||!numOK(d.tva,0,100)||!Array.isArray(d.lots)||(d.chantierId&&!sC.has(d.chantierId)))bad('devis');
+    d.lots.forEach(l=>{if(typeof l.nom!=='string'||!Array.isArray(l.lignes))bad('lot devis');l.lignes.forEach(x=>{if(typeof x.des!=='string'||typeof x.u!=='string'||!numOK(x.qte,0.001,1e9)||!numOK(x.pu,0,1e9))bad('ligne devis')})})});
+  if(ledgerError(buildEvents(s)))bad('stock négatif');
+}
+function buildEvents(s){
+  const ev=[];
+  s.bl.forEach(b=>b.lignes.forEach(l=>ev.push({d:b.date,k:0,to:b.lieu,a:l.art,q:l.qte})));
+  s.transferts.forEach(t=>ev.push({d:t.date,k:1,from:t.from,to:t.to,a:t.art,q:t.qte}));
+  s.conso.forEach(c=>ev.push({d:c.date,k:2,from:c.lieu,a:c.art,q:c.qte}));
+  ev.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.k-y.k);
+  return ev;
+}
+function ledgerError(ev){
+  const m={};
+  for(const e of ev){
+    if(e.from){const k=e.from+'|'+e.a;m[k]=(m[k]||0)-e.q;if(m[k]<-1e-6)return {e,k,have:r3(m[k]+e.q)}}
+    if(e.to){const k=e.to+'|'+e.a;m[k]=(m[k]||0)+e.q}
+  }
+  return null;
+}
+function load(){
+  const raw=lsGet();
+  if(raw==null){S=seed();save();return true}
+  try{
+    const s=JSON.parse(raw);
+    if(!s||!s.meta||!validDate(s.meta.base)||(s.meta.v!=null&&s.meta.v>1))bad('meta');
+    const n=diffD(TODAY(),s.meta.base);
+    if(n!==0){shiftDates(s,n);s.meta.base=TODAY()}
+    validate(s);S=s;if(n!==0)save();return true;
+  }catch(e){S=null;return false}
+}
+
+/* ---------- calculs ---------- */
+const lotAv=l=>{const w=l.taches.reduce((s,t)=>s+t.poids,0);return w?l.taches.reduce((s,t)=>s+t.poids*t.av,0)/w:0};
+const chMarche=c=>c.lots.reduce((s,l)=>s+l.montant,0);
+const chAv=c=>{const m=chMarche(c);if(!c.lots.length)return 0;return m?c.lots.reduce((s,l)=>s+l.montant*lotAv(l),0)/m:c.lots.reduce((s,l)=>s+lotAv(l),0)/c.lots.length};
+const chTheo=c=>{if(c.statut==='termine')return 100;const d=diffD(c.fin,c.debut);if(d<=0)return 100;return clamp(diffD(TODAY(),c.debut)/d*100,0,100)};
+const chLate=c=>{
+  if(c.statut!=='cours')return null;
+  const av=chAv(c),th=chTheo(c);
+  if(c.fin<TODAY()&&av<100)return 'Échéance dépassée ('+fd(c.fin)+') : '+pc(av)+' réalisés';
+  if(av<th-10)return 'Retard probable : '+pc(av)+' réalisés pour '+pc(th)+' attendus';
+  return null;
+};
+const jours=p=>p.st==='present'?1:p.st==='demi'?.5:0;
+const pBase=p=>Math.round(p.taux*jours(p));
+const pHsAmt=p=>jours(p)?Math.round(p.hs*p.taux/S.params.hJour*(1+S.params.majHS/100)):0;
+const pAmt=p=>pBase(p)+pHsAmt(p);
+const ouv=id=>byId(S.ouvriers,id);
+const chOf=id=>byId(S.chantiers,id);
+const chCours=()=>S.chantiers.filter(c=>c.statut==='cours');
+function chCosts(c){
+  const pts=S.pointages.filter(p=>p.cid===c.id);
+  const mo=pts.reduce((s,p)=>s+pAmt(p),0);
+  const mat=S.conso.filter(x=>x.lieu===c.id).reduce((s,x)=>s+Math.round(x.qte*x.pu),0);
+  const tot=c.couts.moAvant+c.couts.matAvant+c.couts.autres+mo+mat;
+  return {mo,mat,moT:c.couts.moAvant+mo,matT:c.couts.matAvant+mat,autres:c.couts.autres,tot};
+}
+function stockMapOf(ev,upTo){
+  const m={};
+  for(const e of ev){
+    if(upTo&&e.d>upTo)break;
+    if(e.from){const k=e.from+'|'+e.a;m[k]=(m[k]||0)-e.q}
+    if(e.to){const k=e.to+'|'+e.a;m[k]=(m[k]||0)+e.q}
+  }
+  return m;
+}
+const stockNow=()=>stockMapOf(buildEvents(S));
+const sq=(m,l,a)=>r3(m[l+'|'+a]||0);
+function avgConso(l,a){const from=addD(TODAY(),-13);return S.conso.filter(x=>x.lieu===l&&x.art===a&&x.date>=from).reduce((s,x)=>s+x.qte,0)/14}
+function stState(m,l,a){
+  const q=sq(m,l,a),art=byId(S.articles,a);
+  if(l==='DEP')return q<art.seuilD?'bas':'ok';
+  const av=avgConso(l,a);
+  if(av<=0)return 'ok';
+  return q/av<S.params.couv?'bas':'ok';
+}
+const lieuNom=l=>l==='DEP'?'Dépôt central':(chOf(l)?chOf(l).code+' · '+chOf(l).nom:l);
+const lieuCourt=l=>l==='DEP'?'Dépôt central':(chOf(l)?chOf(l).code:l);
+function lowStock(m){
+  const out=[];
+  S.articles.forEach(a=>{
+    if(stState(m,'DEP',a.id)==='bas')out.push({l:'DEP',a:a.id,q:sq(m,'DEP',a.id)});
+    chCours().forEach(c=>{if(stState(m,c.id,a.id)==='bas')out.push({l:c.id,a:a.id,q:sq(m,c.id,a.id)})});
+  });
+  return out;
+}
+const stValue=(m,l)=>S.articles.reduce((s,a)=>s+Math.round(sq(m,l,a.id)*a.pu),0);
+function weekRange(d){const dow=(pdt(d).getUTCDay()+6)%7;const s=addD(d,-dow);return [s,addD(s,6)]}
+function quinzRange(d){const y=+d.slice(0,4),mo=+d.slice(5,7),day=+d.slice(8,10);const p=d.slice(0,8);if(day<=15)return [p+'01',p+'15'];return [p+'16',p+pad(new Date(Date.UTC(y,mo,0)).getUTCDate())]}
+function dayList(a,b){const o=[];for(let d=a;d<=b&&o.length<40;d=addD(d,1))o.push(d);return o}
+function sitCalc(c,i){
+  const s=c.situations[i],prev=i>0?c.situations[i-1]:null;
+  const cum=x=>c.lots.map(l=>Math.round(l.montant*((x&&x.av[l.id])||0)/100));
+  const cu=cum(s),pr=cum(prev);
+  const cumul=cu.reduce((a,b)=>a+b,0),prevC=pr.reduce((a,b)=>a+b,0);
+  const ret=Math.round(cumul*s.ret/100),prevRet=prev?Math.round(prevC*prev.ret/100):0;
+  const netCum=cumul-ret,prevNet=prevC-prevRet,net=netCum-prevNet;
+  const tva=Math.round(net*s.tva/100);
+  return {cu,pr,cumul,prevC,periode:cumul-prevC,ret,netCum,prevNet,net,tva,ttc:net+tva};
+}
+function devisCalc(d){
+  const lots=d.lots.map(l=>({l,st:l.lignes.reduce((s,x)=>s+Math.round(x.qte*x.pu),0)}));
+  const ht=lots.reduce((s,x)=>s+x.st,0),tva=Math.round(ht*d.tva/100);
+  return {lots,ht,tva,ttc:ht+tva};
+}
+function makeAlerts(){
+  const out=[],T=TODAY(),m=stockNow();
+  chCours().forEach(c=>{
+    const lt=chLate(c);
+    if(lt)out.push({k:'bad',t:c.code+' · '+c.nom,s:lt,go:'#/chantier/'+c.id+'/planning',o:0});
+    const nl=c.lots.reduce((n,l)=>n+l.taches.filter(t=>t.fp<T&&t.av<100).length,0);
+    if(nl)out.push({k:'warn',t:c.code+' : '+nl+(nl>1?' tâches en retard':' tâche en retard'),s:'Fin prévue dépassée, avancement inférieur à 100 %',go:'#/chantier/'+c.id+'/lots',o:2});
+    c.incidents.filter(i=>i.statut==='ouvert').forEach(i=>out.push({k:i.gravite==='majeur'?'bad':'warn',t:c.code+' : incident '+i.gravite+' ouvert',s:fd(i.date)+' · '+i.texte,go:'#/chantier/'+c.id+'/journal',o:1}));
+    const fac=c.lots.reduce((s,l)=>s+Math.round(l.montant*lotAv(l)/100),0)-(c.situations.length?sitCalc(c,c.situations.length-1).cumul:0);
+    if(fac>0.1*chMarche(c)&&chMarche(c)>0)out.push({k:'mute',t:c.code+' : réalisé non facturé '+mru(fac),s:'Une nouvelle situation de travaux peut être préparée',go:'#/chantier/'+c.id+'/situations',o:4});
+    Object.keys(c.prevu).forEach(a=>{
+      const p=c.prevu[a],real=p.a+S.conso.filter(x=>x.lieu===c.id&&x.art===a).reduce((s,x)=>s+x.qte,0),pa=p.p*chAv(c)/100;
+      if(pa>0&&real>pa*1.1)out.push({k:'warn',t:c.code+' : surconsommation de '+byId(S.articles,a).nom,s:'Réel '+qf(real)+' pour '+qf(Math.round(pa))+' prévus à l’avancement (+'+Math.round((real/pa-1)*100)+' %)',go:'#/chantier/'+c.id+'/mat',o:3});
+    });
+  });
+  lowStock(m).forEach(x=>{const a=byId(S.articles,x.a);out.push({k:'warn',t:'Stock bas : '+a.nom,s:lieuNom(x.l)+' · '+qf(x.q)+' '+a.unite+(x.l==='DEP'?' (seuil '+qf(a.seuilD)+')':' (moins de '+S.params.couv+' j de consommation)'),go:'#/stock',o:3})});
+  const np=S.ouvriers.filter(w=>w.actif&&!S.pointages.some(p=>p.date===T&&p.oid===w.id));
+  if(np.length)out.push({k:'warn',t:np.length+(np.length>1?' ouvriers non pointés aujourd’hui':' ouvrier non pointé aujourd’hui'),s:np.slice(0,4).map(w=>w.nom).join(', ')+(np.length>4?'…':''),go:'#/pointage',o:1});
+  out.sort((a,b)=>a.o-b.o);
+  return out;
+}
+
+/* ---------- aides d'interface ---------- */
+function T(cols,rows,cls){
+  const th=cols.map(c=>'<th class="'+(c[1]||'')+'">'+esc(c[0])+'</th>').join('');
+  const tb=rows.map(r=>'<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.map((c,i)=>'<td data-label="'+esc(cols[i][0])+'" class="'+(i===0?'first ':'')+(cols[i][1]||'')+(cols[i][0]===''?' act':'')+'">'+c+'</td>').join('')+'</tr>').join('');
+  return '<table class="rt '+(cls||'')+'"><thead><tr>'+th+'</tr></thead><tbody>'+tb+'</tbody></table>';
+}
+function pbar(v,mark,cls){
+  v=clamp(v,0,100);
+  return '<div class="pb"><div class="bar-bg">'+(mark!=null?'<i class="bar-mark" style="left:'+clamp(mark,0,100)+'%"></i>':'')+'<div class="bar-fg '+(cls||'')+'" style="width:'+v+'%"></div></div><b>'+pc(v)+'</b></div>';
+}
+function fld(label,name,val,o){
+  o=o||{};
+  return '<div class="field'+(o.full?' full':'')+'"><label for="f_'+name+'">'+esc(label)+'</label><input class="inp" id="f_'+name+'" name="'+name+'" type="'+(o.type||'text')+'" value="'+esc(val)+'"'+(o.dec?' inputmode="decimal"':'')+' '+(o.attrs||'')+'>'+(o.hint?'<span class="small muted">'+o.hint+'</span>':'')+'</div>';
+}
+function sel(label,name,opts,val,o){
+  o=o||{};
+  return '<div class="field'+(o.full?' full':'')+'"><label for="f_'+name+'">'+esc(label)+'</label><select class="inp" id="f_'+name+'" name="'+name+'" '+(o.chg?'data-chg="'+o.chg+'"':'')+'>'+opts.map(x=>'<option value="'+esc(x[0])+'"'+(String(x[0])===String(val)?' selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select>'+(o.hint?'<span class="small muted">'+o.hint+'</span>':'')+'</div>';
+}
+function area(label,name,val,o){
+  o=o||{};
+  return '<div class="field full"><label for="f_'+name+'">'+esc(label)+'</label><textarea class="inp" id="f_'+name+'" name="'+name+'" rows="3">'+esc(val)+'</textarea></div>';
+}
+const gv=n=>{const e=$('#modalRoot [name="'+n+'"]');return e?e.value.trim():''};
+const pnum=x=>{const v=String(x).replace(/\s/g,'');return /^-?\d+([.,]\d+)?$/.test(v)?Number(v.replace(',','.')):NaN};
+const gn=n=>pnum(gv(n));
+function openModal(title,body,foot,o){
+  o=o||{};
+  $('#modalRoot').innerHTML='<div class="overlay" data-act="ovl"><div class="modal '+(o.cls||'')+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="modal-h"><h2>'+esc(title)+'</h2><button class="x" data-act="close" aria-label="Fermer">'+ic('close')+'</button></div><div class="modal-b"><div class="err" id="merr" role="alert"></div>'+body+'</div><div class="modal-f">'+foot+'</div></div></div>';
+  const f=$('#modalRoot .modal-b input:not([type=hidden]),#modalRoot .modal-b select');
+  if(f&&!o.nofocus)try{f.focus({preventScroll:true})}catch(e){}
+}
+const closeModal=()=>{$('#modalRoot').innerHTML=''};
+function fail(msg,name){
+  const e=$('#merr');if(e){e.textContent=msg;try{e.scrollIntoView({block:'nearest'})}catch(x){}}
+  $$('#modalRoot .invalid').forEach(x=>x.classList.remove('invalid'));
+  if(name){const f=$('#modalRoot [name="'+name+'"]');if(f){f.classList.add('invalid');try{f.focus()}catch(x){}}}
+  return false;
+}
+function toast(msg,err){
+  const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),err?5200:3200);
+}
+const cancelBtn='<button class="btn" data-act="close">Annuler</button>';
+const optsCh=(f,withAll)=>(withAll?[['all','Tous les chantiers']]:[]).concat(S.chantiers.filter(f||(()=>true)).map(c=>[c.id,c.code+' · '+c.nom]));
+const optsArt=()=>S.articles.map(a=>[a.id,a.nom+' ('+a.unite+')']);
+const backLink=(h,t)=>'<a class="back" href="'+h+'">'+ic('back','sm')+esc(t)+'</a>';
+function emptyBox(t){return '<div class="empty">'+ic('info','lg')+'<span>'+esc(t)+'</span></div>'}
+
+/* ---------- vues ---------- */
+const U={pd:'',pc:'',pall:false,rt:'semaine',rd:'',rc:'all',sl:'DEP',mvT:'all',ec:'',hd:'',hc:'',pdate:'',sc:'',sn:0,qd:'',dv:'all',rp:{}};
+const NAV=[['dashboard','Tableau de bord','dash'],['chantiers','Chantiers','site'],['stock','Stock','box'],['pointage','Pointage','users'],['devis','Devis','doc'],['rapports','Rapports','print']];
+function viewHead(h1,btns){return '<div class="topbar"><h1>'+esc(h1)+'</h1>'+(btns?'<div class="btns">'+btns+'</div>':'')+'</div>'}
+const tabs=(base,list,cur)=>'<div class="seg" role="tablist">'+list.map(t=>'<a role="tab" aria-selected="'+(t[0]===cur)+'" class="'+(t[0]===cur?'on':'')+'" href="'+base+t[0]+'">'+esc(t[1])+'</a>').join('')+'</div>';
+function stBadge(c){
+  const late=chLate(c);
+  return '<span class="badges"><span class="badge '+(c.statut==='cours'?'ok':'')+'">'+STAT_CH[c.statut]+'</span>'+(late?'<span class="badge bad">En retard</span>':'')+'</span>';
+}
+
+function vDash(){
+  const T0=TODAY(),m=stockNow(),al=makeAlerts(),cs=chCours();
+  const tp=S.pointages.filter(p=>p.date===T0&&p.st!=='absent');
+  const demi=tp.filter(p=>p.st==='demi').length;
+  const low=lowStock(m);
+  let bud=0,cost=0;cs.forEach(c=>{bud+=c.budget;cost+=chCosts(c).tot});
+  const days=[];for(let i=13;i>=0;i--)days.push(addD(T0,-i));
+  const vals=days.map(d=>S.pointages.filter(p=>p.date===d&&p.st!=='absent').length);
+  const mx=Math.max(5,...vals),W=560,H=160,bw=W/14;
+  const bars=days.map((d,i)=>{const h=Math.round(vals[i]/mx*(H-44));return '<g><rect class="bar'+(d===T0?' today':'')+'" data-act="bar" data-d="'+d+'" data-v="'+vals[i]+'" x="'+(i*bw+5)+'" y="'+(H-18-h)+'" width="'+(bw-10)+'" height="'+Math.max(h,1)+'" rx="3"><title>'+fd(d)+' : '+vals[i]+' ouvriers</title></rect><text x="'+(i*bw+bw/2)+'" y="'+(H-5)+'" text-anchor="middle">'+fds(d)+'</text><text x="'+(i*bw+bw/2)+'" y="'+(H-21-h)+'" text-anchor="middle">'+(vals[i]||'')+'</text></g>'}).join('');
+  const rows=cs.map(c=>{
+    const av=chAv(c),th=chTheo(c),co=chCosts(c),cp=c.budget?co.tot/c.budget*100:0,eff=tp.filter(p=>p.cid===c.id).length;
+    return ['<a class="pn" href="#/chantier/'+c.id+'">'+esc(c.code+' · '+c.nom)+'</a><div class="ps">'+esc(c.moa)+'</div>',pbar(av,th,chLate(c)?'bad':''),
+      pbar(cp,av,cp>av+4?'warn':'')+'<div class="ps">'+mru(co.tot)+' sur '+mru(c.budget)+'</div>',eff+'',stBadge(c)];
+  });
+  return viewHead('Tableau de bord')+
+    '<div class="grid kpis">'+
+    '<a class="kpi" data-go="#/chantiers" href="#/chantiers"><div class="l">Chantiers en cours</div><div class="v">'+cs.length+'</div><div class="s">sur '+S.chantiers.length+' chantiers</div></a>'+
+    '<a class="kpi" data-go="#/pointage" href="#/pointage"><div class="l">Effectif présent du jour</div><div class="v">'+tp.length+'</div><div class="s">dont '+demi+' demi-journée'+(demi>1?'s':'')+'</div></a>'+
+    '<a class="kpi" data-go="#/stock" href="#/stock"><div class="l">Matériaux sous le seuil</div><div class="v'+(low.length?' bad':'')+'">'+low.length+'</div><div class="s">valeur du stock : '+mru(['DEP'].concat(cs.map(c=>c.id)).reduce((s,l)=>s+stValue(m,l),0))+'</div></a>'+
+    '<div class="kpi"><div class="l">Coût réel / budget (en cours)</div><div class="v">'+(bud?pc(cost/bud*100):'—')+'</div><div class="s">'+mru(cost)+' sur '+mru(bud)+'</div></div>'+
+    '<div class="kpi"><div class="l">Alertes</div><div class="v'+(al.length?' warn':'')+'">'+al.length+'</div><div class="s">retards, stocks, pointage</div></div></div>'+
+    '<div class="card"><div class="card-h"><h2>Chantiers en cours</h2><span class="sub">trait noir : avancement attendu (coût : avancement réel)</span></div>'+(rows.length?T([['Chantier'],['Avancement'],['Coût réel / budget'],['Effectif du jour','right'],['État']],rows):emptyBox('Aucun chantier en cours.'))+'</div>'+
+
+    '<div class="sep"></div><div class="grid two">'+
+    '<div class="card"><div class="card-h"><h2>Ouvriers pointés, 14 derniers jours</h2><span class="sub">présents ou demi-journées</span></div><div class="chart-info" id="chartInfo" aria-live="polite">Touchez une barre pour le détail.</div><div class="chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Ouvriers pointés par jour">'+bars+'</svg></div></div>'+
+    '<div class="card"><div class="card-h"><h2>Alertes</h2><span class="sub">'+al.length+'</span></div><div class="alerts">'+(al.length?al.slice(0,9).map(a=>'<a class="al" href="'+a.go+'"><span class="ai '+a.k+'">'+ic(a.k==='mute'?'info':'warn')+'</span><span class="tx"><b>'+esc(a.t)+'</b><span>'+esc(a.s)+'</span></span></a>').join('')+(al.length>9?'<div class="small muted" style="padding:8px 4px">et '+(al.length-9)+' autres (voir chaque chantier)</div>':''):emptyBox('Aucune alerte.'))+'</div></div>'+'</div>';
+}
+
+function vChList(){
+  const rows=S.chantiers.map(c=>{
+    const av=chAv(c);
+    return ['<a class="pn" href="#/chantier/'+c.id+'">'+esc(c.code+' · '+c.nom)+'</a><div class="ps">'+esc(c.moa)+'</div>',stBadge(c),'<span class="num">'+mru(chMarche(c))+'</span>',pbar(av,c.statut==='cours'?chTheo(c):null,chLate(c)?'bad':''),fd(c.debut)+' → '+fd(c.statut==='termine'&&c.finReelle?c.finReelle:c.fin),
+      '<a class="btn sm text" href="#/chantier/'+c.id+'">Ouvrir</a>'];
+  });
+  return viewHead('Chantiers','<button class="btn primary" data-act="new-ch">'+ic('add','sm')+'Nouveau chantier</button>')+
+    '<div class="notice">Un chantier peut aussi être créé depuis un devis accepté (écran Devis). Montants en MRU, hors taxes.</div>'+
+    '<div class="card">'+T([['Chantier'],['État'],['Marché HT','right'],['Avancement'],['Dates'],['']],rows,'wide')+'</div>';
+}
+
+const CH_TABS=[['synth','Synthèse'],['lots','Lots et tâches'],['planning','Planning'],['journal','Journal'],['situations','Situations'],['mat','Matériaux'],['mo','Main-d’œuvre']];
+function vChantier(id,tab){
+  const c=chOf(id);if(!c)return viewHead('Chantier introuvable')+'<a class="btn" href="#/chantiers">Retour aux chantiers</a>';
+  tab=tab||'synth';
+  let body='';
+  if(tab==='lots')body=cLots(c);else if(tab==='planning')body=cPlan(c);else if(tab==='journal')body=cJournal(c);else if(tab==='situations')body=cSit(c);else if(tab==='mat')body=cMat(c);else if(tab==='mo')body=cMo(c);else body=cSynth(c);
+  return backLink('#/chantiers','Tous les chantiers')+viewHead(c.code+' · '+c.nom)+'<div style="margin:-8px 0 16px">'+stBadge(c)+'</div>'+tabs('#/chantier/'+id+'/',CH_TABS,tab)+body;
+}
+function cSynth(c){
+  const av=chAv(c),th=chTheo(c),co=chCosts(c),late=chLate(c),al=makeAlerts().filter(a=>a.go.indexOf('/'+c.id+'/')>0);
+  const cp=c.budget?co.tot/c.budget*100:0;
+  return '<div class="card"><div class="card-h"><h2>Fiche chantier</h2><div class="btns"><button class="btn sm" data-act="edit-ch" data-id="'+c.id+'">'+ic('edit','sm')+'Modifier</button>'+(c.statut==='cours'?'<button class="btn sm" data-act="close-ch" data-id="'+c.id+'">Clôturer</button>':'')+(c.statut==='prepa'?'<button class="btn sm" data-act="start-ch" data-id="'+c.id+'">Démarrer</button>':'')+'<button class="btn sm primary" data-act="rep" data-r="hebdo" data-id="'+c.id+'">'+ic('print','sm')+'Rapport hebdomadaire</button></div></div>'+
+    '<div class="info"><div><span>Maître d’ouvrage (fictif)</span><b>'+esc(c.moa)+'</b></div><div><span>Lieu</span><b>'+esc(c.lieu)+'</b></div><div><span>Montant du marché HT</span><b class="num">'+mru(chMarche(c))+'</b></div>'+
+    '<div><span>Début prévu</span><b>'+fd(c.debut)+'</b></div><div><span>Fin prévue</span><b>'+fd(c.fin)+'</b></div><div><span>Fin réelle</span><b>'+fd(c.finReelle)+'</b></div>'+
+    '<div><span>Budget (coût prévu)</span><b class="num">'+mru(c.budget)+'</b></div><div><span>Retenue de garantie</span><b>'+pc(c.retenue)+' <span style="display:inline;color:#646a73">(plafond 5 %, décret 2022-083 art. 98)</span></b></div><div><span>Lots</span><b>'+c.lots.length+'</b></div></div></div>'+
+    '<div class="sep"></div><div class="grid kpis"><div class="kpi"><div class="l">Avancement réel</div><div class="v">'+pc(av)+'</div><div class="s">pondéré par le montant des lots</div></div>'+
+    '<div class="kpi"><div class="l">Avancement attendu (temps)</div><div class="v">'+pc(th)+'</div><div class="s">'+(late?'<span class="bad">'+esc(late)+'</span>':'dans les temps')+'</div></div>'+
+    '<div class="kpi"><div class="l">Coût réel</div><div class="v">'+mru(co.tot)+'</div><div class="s">'+pc(cp)+' du budget</div></div>'+
+    '<div class="kpi"><div class="l">Main-d’œuvre</div><div class="v">'+mru(co.moT)+'</div><div class="s">dont reprise '+mru(c.couts.moAvant)+'</div></div>'+
+    '<div class="kpi"><div class="l">Matériaux</div><div class="v">'+mru(co.matT)+'</div><div class="s">dont reprise '+mru(c.couts.matAvant)+'</div></div></div>'+
+    '<div class="card"><div class="card-h"><h2>Alertes du chantier</h2></div><div class="alerts">'+(al.length?al.map(a=>'<a class="al" href="'+a.go+'"><span class="ai '+a.k+'">'+ic(a.k==='mute'?'info':'warn')+'</span><span class="tx"><b>'+esc(a.t)+'</b><span>'+esc(a.s)+'</span></span></a>').join(''):emptyBox('Aucune alerte sur ce chantier.'))+'</div>'+
+    '<p class="small muted" style="margin:12px 0 0">Coût réel = reprise des coûts antérieurs à la démo ('+mru(c.couts.moAvant+c.couts.matAvant+c.couts.autres)+', dont autres frais '+mru(c.couts.autres)+') + main-d’œuvre pointée + matériaux consommés.</p></div>';
+}
+function cLots(c){
+  const T0=TODAY();
+  const head='<div class="btns" style="margin-bottom:16px"><button class="btn primary" data-act="new-lot" data-c="'+c.id+'">'+ic('add','sm')+'Nouveau lot</button></div>';
+  if(!c.lots.length)return head+'<div class="card">'+emptyBox('Aucun lot : ajoutez un lot puis ses tâches.')+'</div>';
+  return head+c.lots.map(l=>{
+    const rows=l.taches.map(t=>{
+      const late=t.fp<T0&&t.av<100;
+      return [esc(t.nom),'<span class="num">'+qf(t.poids)+'</span>',pbar(t.av,null,late?'bad':''),fds(t.dp)+' → '+fds(t.fp),(t.dr?fds(t.dr):'—')+' → '+(t.fr?fds(t.fr):'…'),
+        late?'<span class="badge bad">En retard</span>':t.av>=100?'<span class="badge ok">Terminée</span>':t.av>0?'<span class="badge">En cours</span>':'<span class="badge">À venir</span>',
+        '<div class="acts"><button class="btn sm text" data-act="edit-task" data-c="'+c.id+'" data-l="'+l.id+'" data-id="'+t.id+'">'+ic('edit','sm')+'Modifier</button></div>'];
+    });
+    return '<div class="card"><div class="card-h"><div class="grow"><h2>'+esc(l.nom)+'</h2><span class="sub">'+mru(l.montant)+' HT · '+l.taches.length+' tâche'+(l.taches.length>1?'s':'')+'</span></div><div style="min-width:160px;flex:0 1 220px">'+pbar(lotAv(l))+'</div><div class="btns"><button class="btn sm" data-act="new-task" data-c="'+c.id+'" data-l="'+l.id+'">'+ic('add','sm')+'Tâche</button><button class="btn sm text" data-act="edit-lot" data-c="'+c.id+'" data-id="'+l.id+'">'+ic('edit','sm')+'Lot</button></div></div>'+
+      (rows.length?T([['Tâche'],['Poids','right'],['Avancement'],['Prévu'],['Réel'],['État'],['']],rows,'wide'):emptyBox('Aucune tâche dans ce lot.'))+'</div>';
+  }).join('')+'<p class="small muted">Avancement d’un lot = moyenne des tâches pondérée par leur poids ; avancement du chantier = moyenne des lots pondérée par leur montant.</p>';
+}
+function cPlan(c){
+  const T0=TODAY(),all=[];
+  c.lots.forEach(l=>l.taches.forEach(t=>{all.push(t.dp,t.fp);if(t.dr)all.push(t.dr);if(t.fr)all.push(t.fr)}));
+  all.push(c.debut,c.fin);if(c.statut==='cours')all.push(T0);
+  all.sort();const r0=all[0],r1=all[all.length-1],span=Math.max(1,diffD(r1,r0)+1);
+  const px=d=>clamp(diffD(d,r0)/span*100,0,100),wd=(a,b)=>Math.max(.7,(diffD(b,a)+1)/span*100);
+  const rows=c.lots.map(l=>'<div class="g-row lot"><div class="g-l">'+esc(l.nom)+'</div><div>'+pbar(lotAv(l))+'</div></div>'+l.taches.map(t=>{
+    const late=t.fp<T0&&t.av<100,end=t.fr||(t.av<100?(T0<t.dr?t.dr:T0):T0);
+    return '<div class="g-row"><div class="g-l"><b>'+esc(t.nom)+'</b><span>prévu '+fds(t.dp)+' → '+fds(t.fp)+' · réel '+(t.dr?fds(t.dr):'non commencé')+(t.fr?' → '+fds(t.fr):'')+' · '+pc(t.av)+'</span></div><div class="g-t" role="img" aria-label="'+esc(t.nom)+'"><i class="g-p" style="left:'+px(t.dp)+'%;width:'+wd(t.dp,t.fp)+'%"></i>'+(t.dr?'<i class="g-r'+(late?' late':'')+'" style="left:'+px(t.dr)+'%;width:'+wd(t.dr,end<t.dr?t.dr:end)+'%"></i>':'')+(T0>=r0&&T0<=r1?'<i class="g-n" style="left:'+px(T0)+'%"></i>':'')+'</div></div>';
+  }).join('')).join('');
+  return '<div class="card"><div class="card-h"><h2>Planning prévu et réel</h2><span class="sub">'+fd(r0)+' → '+fd(r1)+'</span></div><div class="g-key"><span><i style="background:var(--accent-m)"></i>Prévu</span><span><i style="background:var(--accent)"></i>Réel</span><span><i style="background:var(--bad)"></i>Réel en retard</span><span><i style="background:var(--ink);width:3px"></i>Aujourd’hui</span></div>'+(rows||emptyBox('Aucune tâche planifiée.'))+'</div>';
+}
+function cJournal(c){
+  const j=c.journal.slice().sort((a,b)=>a.date<b.date?1:-1);
+  const rows=j.map(x=>[fd(x.date),esc(x.meteo),'<span class="num">'+x.effectif+'</span>',esc(x.faits),String(x.photos),'<div class="acts"><button class="btn sm text danger" data-act="del-jr" data-c="'+c.id+'" data-id="'+x.id+'">'+ic('del','sm')+'Supprimer</button></div>']);
+  const inc=c.incidents.slice().sort((a,b)=>a.date<b.date?1:-1).map(i=>[fd(i.date),'<span class="badge '+(i.gravite==='majeur'?'bad':i.gravite==='moyen'?'warn':'')+'">'+i.gravite+'</span>',esc(i.texte),'<span class="badge '+(i.statut==='ouvert'?'warn':'ok')+'">'+i.statut+'</span>',
+    '<div class="acts"><button class="btn sm text" data-act="tog-inc" data-c="'+c.id+'" data-id="'+i.id+'">'+(i.statut==='ouvert'?'Marquer résolu':'Rouvrir')+'</button></div>']);
+  return '<div class="card"><div class="card-h"><h2>Journal de chantier</h2><button class="btn primary sm" data-act="new-jr" data-c="'+c.id+'">'+ic('add','sm')+'Nouvelle entrée</button></div>'+(rows.length?T([['Date'],['Météo'],['Effectif','right'],['Faits du jour'],['Photos','right'],['']],rows,'wide'):emptyBox('Aucune entrée de journal.'))+'<p class="small muted" style="margin:10px 0 0">Photos : nombre de photos prises (références seulement ; la démo ne stocke aucune image).</p></div>'+
+    '<div class="card"><div class="card-h"><h2>Incidents</h2><button class="btn sm" data-act="new-inc" data-c="'+c.id+'">'+ic('add','sm')+'Signaler un incident</button></div>'+(inc.length?T([['Date'],['Gravité'],['Description'],['État'],['']],inc,'wide'):emptyBox('Aucun incident.'))+'</div>';
+}
+function cSit(c){
+  const n=c.situations.length;
+  const rows=c.situations.map((s,i)=>{const k=sitCalc(c,i);return ['<b>N° '+s.n+'</b>',fd(s.date),'<span class="num">'+mru(k.cumul)+'</span>','<span class="num">'+mru(k.periode)+'</span>','<span class="num">'+mru(k.ret)+'</span>','<span class="num">'+mru(k.net)+'</span>','<span class="num">'+mru(k.ttc)+'</span>',
+    '<div class="acts"><button class="btn sm text" data-act="rep" data-r="sit" data-id="'+c.id+'" data-n="'+s.n+'">'+ic('print','sm')+'Imprimer</button></div>']}).reverse();
+  const last=n?sitCalc(c,n-1).cumul:0,real=c.lots.reduce((s,l)=>s+Math.round(l.montant*lotAv(l)/100),0);
+  return '<div class="card"><div class="card-h"><h2>Situations de travaux</h2><button class="btn primary sm" data-act="new-sit" data-c="'+c.id+'">'+ic('add','sm')+'Nouvelle situation</button></div>'+
+    '<div class="grid kpis"><div class="kpi"><div class="l">Réalisé constaté (cumul)</div><div class="v">'+mru(real)+'</div></div><div class="kpi"><div class="l">Déjà situé (cumul)</div><div class="v">'+mru(last)+'</div></div><div class="kpi"><div class="l">Réalisé non encore situé</div><div class="v">'+mru(Math.max(0,real-last))+'</div></div><div class="kpi"><div class="l">Retenue de garantie</div><div class="v">'+pc(c.retenue)+'</div><div class="s">plafond 5 % (décret 2022-083)</div></div></div>'+
+    (rows.length?T([['Situation'],['Date'],['Cumul HT','right'],['Période HT','right'],['Retenue cumulée','right'],['Net HT période','right'],['Net TTC période','right'],['']],rows,'wide'):emptyBox('Aucune situation émise.'))+
+    '<p class="small muted" style="margin:10px 0 0">Projet de situation préparé par l’entreprise : à faire valider par le maître d’œuvre. TVA au taux paramétré ('+pc(S.params.tva)+', CGI 2023 art. 230, à confirmer).</p></div>';
+}
+function cMat(c){
+  const m=stockNow(),av=chAv(c);
+  const arts=S.articles.filter(a=>c.prevu[a.id]||S.conso.some(x=>x.lieu===c.id&&x.art===a.id)||sq(m,c.id,a.id)>0);
+  const rows=arts.map(a=>{
+    const p=c.prevu[a.id],cons=S.conso.filter(x=>x.lieu===c.id&&x.art===a.id).reduce((s,x)=>s+x.qte,0),real=(p?p.a:0)+cons,pa=p?p.p*av/100:0,ec=pa>0?(real/pa-1)*100:null;
+    return [esc(a.nom),esc(a.unite),p?'<span class="num">'+qf(p.p)+'</span>':'—',pa?'<span class="num">'+qf(Math.round(pa))+'</span>':'—','<span class="num">'+qf(real)+'</span>',ec==null?'—':'<span class="'+(ec>10?'bad':ec<-10?'warn':'')+' num">'+(ec>0?'+':'')+Math.round(ec)+' %</span>','<span class="num">'+qf(sq(m,c.id,a.id))+'</span>'];
+  });
+  const byLot=c.lots.map(l=>{const v=S.conso.filter(x=>x.lieu===c.id&&x.lot===l.id).reduce((s,x)=>s+Math.round(x.qte*x.pu),0);return [esc(l.nom),'<span class="num">'+mru(v)+'</span>']}).filter(r=>r[1]!=='<span class="num">0 MRU</span>');
+  return '<div class="card"><div class="card-h"><h2>Matériaux : prévu et réel</h2><div class="btns"><button class="btn sm primary" data-act="new-conso" data-c="'+c.id+'">'+ic('add','sm')+'Consommation</button><button class="btn sm" data-act="new-tr" data-c="'+c.id+'">Transfert vers ce chantier</button></div></div>'+
+    (rows.length?T([['Matériau'],['Unité'],['Prévu au marché','right'],['Prévu à l’avancement','right'],['Réel consommé','right'],['Écart','right'],['Stock chantier','right']],rows,'wide'):emptyBox('Aucun mouvement de matériaux sur ce chantier.'))+
+    '<p class="small muted" style="margin:10px 0 0">Réel = consommation avant la démo (reprise) + consommations saisies. Prévu à l’avancement = prévu au marché × avancement réel du chantier ('+pc(av)+'). Écart en rouge au-delà de +10 %.</p></div>'+
+    '<div class="card"><div class="card-h"><h2>Matériaux consommés par lot</h2></div>'+(byLot.length?T([['Lot'],['Valeur consommée','right']],byLot):emptyBox('Aucune consommation saisie.'))+'</div>';
+}
+function cMo(c){
+  const to=TODAY(),from=addD(to,-13),pts=S.pointages.filter(p=>p.cid===c.id&&p.date>=from&&p.date<=to);
+  const ws={};pts.forEach(p=>{const w=ws[p.oid]||(ws[p.oid]={j:0,hs:0,a:0});w.j+=jours(p);w.hs+=jours(p)?p.hs:0;w.a+=pAmt(p)});
+  const rows=Object.keys(ws).map(id=>{const w=ouv(id);return [esc(w?w.nom:id)+'<div class="ps">'+esc(w?w.metier+' · '+w.statut:'')+'</div>','<span class="num">'+qf(ws[id].j)+'</span>','<span class="num">'+qf(ws[id].hs)+' h</span>','<span class="num">'+mru(ws[id].a)+'</span>']});
+  const tot=Object.values(ws).reduce((s,w)=>s+w.a,0),co=chCosts(c);
+  return '<div class="grid kpis"><div class="kpi"><div class="l">14 derniers jours</div><div class="v">'+mru(tot)+'</div><div class="s">'+Object.keys(ws).length+' ouvriers</div></div><div class="kpi"><div class="l">Main-d’œuvre cumulée</div><div class="v">'+mru(co.moT)+'</div><div class="s">reprise '+mru(c.couts.moAvant)+' incluse</div></div></div>'+
+    '<div class="card"><div class="card-h"><h2>Main-d’œuvre pointée ('+fd(from)+' → '+fd(to)+')</h2><div class="btns"><a class="btn sm" href="#/pointage">Pointer</a><button class="btn sm" data-act="rep" data-r="point" data-id="'+c.id+'">'+ic('print','sm')+'État de pointage</button></div></div>'+(rows.length?T([['Ouvrier'],['Jours','right'],['Heures sup.','right'],['Montant indicatif','right']],rows):emptyBox('Aucun pointage sur la période.'))+
+    '<p class="small muted" style="margin:10px 0 0">Montant indicatif = taux journalier × jours (+ heures supplémentaires majorées). Ce n’est pas une paie officielle.</p></div>';
+}
+
+/* ---------- stock ---------- */
+const ST_TABS=[['etat','État des stocks'],['bl','Bons de livraison'],['mouv','Mouvements'],['ecart','Prévu et réel'],['articles','Articles et seuils']];
+function vStock(tab){
+  tab=tab||'etat';
+  const m=stockNow();
+  const btns='<button class="btn primary" data-act="new-bl">'+ic('add','sm')+'Bon de livraison</button><button class="btn" data-act="new-tr">Transfert</button><button class="btn" data-act="new-conso">Consommation</button>';
+  let body='';
+  if(tab==='bl'){
+    const rows=S.bl.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).map(b=>{const v=b.lignes.reduce((s,l)=>s+Math.round(l.qte*l.pu),0);return ['<b>'+esc(b.num)+'</b>',fd(b.date),esc((byId(S.fournisseurs,b.fid)||{}).nom||''),esc(lieuCourt(b.lieu)),b.lignes.map(l=>esc(qf(l.qte)+' '+byId(S.articles,l.art).unite+' '+byId(S.articles,l.art).nom.split(' (')[0])).join('<br>'),'<span class="num">'+mru(v)+'</span>']});
+    body='<div class="card"><div class="card-h"><h2>Bons de livraison fournisseurs</h2><span class="sub">'+S.bl.length+' bons</span></div>'+T([['N° de bon'],['Date'],['Fournisseur (fictif)'],['Reçu à'],['Lignes'],['Valeur','right']],rows,'wide')+'</div>';
+  }else if(tab==='mouv'){
+    const ev=[];
+    S.bl.forEach(b=>b.lignes.forEach(l=>ev.push({d:b.date,t:'entree',a:l.art,q:l.qte,txt:'Bon '+b.num+' → '+lieuCourt(b.lieu),v:Math.round(l.qte*l.pu)})));
+    S.transferts.forEach(t=>ev.push({d:t.date,t:'transfert',id:t.id,a:t.art,q:t.qte,txt:lieuCourt(t.from)+' → '+lieuCourt(t.to),v:Math.round(t.qte*byId(S.articles,t.art).pu)}));
+    S.conso.forEach(x=>{const ch=chOf(x.lieu),lo=ch&&ch.lots.find(l=>l.id===x.lot);ev.push({d:x.date,t:'conso',id:x.id,a:x.art,q:x.qte,txt:lieuCourt(x.lieu)+' · '+(lo?lo.nom:''),v:Math.round(x.qte*x.pu)})});
+    const f=ev.filter(e=>U.mvT==='all'||e.t===U.mvT).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,120);
+    const LB={entree:'Entrée',transfert:'Transfert',conso:'Consommation'};
+    body='<div class="card"><div class="card-h"><h2>Mouvements</h2><span class="sub">120 plus récents</span></div><div class="filters">'+sel('Type','mvT',[['all','Tous'],['entree','Entrées (bons)'],['transfert','Transferts'],['conso','Consommations']],U.mvT).replace('<select','<select data-ui="mvT"')+'</div>'+
+      (f.length?T([['Date'],['Type'],['Matériau'],['Quantité','right'],['Détail'],['Valeur','right']],f.map(e=>[fd(e.d),'<span class="badge">'+LB[e.t]+'</span>',esc(byId(S.articles,e.a).nom),'<span class="num">'+qf(e.q)+' '+esc(byId(S.articles,e.a).unite)+'</span>',esc(e.txt),'<span class="num">'+mru(e.v)+'</span>']),'wide'):emptyBox('Aucun mouvement.'))+'</div>';
+  }else if(tab==='ecart'){
+    const cs=S.chantiers.filter(c=>Object.keys(c.prevu).length);
+    const cid=U.ec&&byId(cs,U.ec)?U.ec:(cs[0]?cs[0].id:'');
+    const c=chOf(cid);
+    body=c?'<div class="filters card" style="padding:16px">'+sel('Chantier','ec',optsCh(x=>cs.includes(x)),cid).replace('<select','<select data-ui="ec"')+'</div><div class="sep"></div>'+cMat(c):'<div class="card">'+emptyBox('Aucun chantier avec un prévu de matériaux.')+'</div>';
+  }else if(tab==='articles'){
+    const rows=S.articles.map(a=>[esc(a.nom),esc(a.unite),'<span class="num">'+mru(a.pu)+'</span>','<span class="num">'+qf(a.seuilD)+'</span>',esc((byId(S.fournisseurs,a.fid)||{}).nom||'—'),'<div class="acts"><button class="btn sm text" data-act="edit-art" data-id="'+a.id+'">'+ic('edit','sm')+'Modifier</button></div>']);
+    body='<div class="card"><div class="card-h"><h2>Articles et seuils d’alerte</h2><button class="btn sm primary" data-act="new-art">'+ic('add','sm')+'Nouvel article</button></div>'+T([['Article'],['Unité'],['Prix unitaire moyen','right'],['Seuil dépôt','right'],['Fournisseur habituel'],['']],rows,'wide')+
+      '<p class="small muted" style="margin:10px 0 0">Seuil du dépôt : quantité minimale en stock. Seuil d’un chantier : moins de '+S.params.couv+' jours de consommation (moyenne des 14 derniers jours), modifiable dans les paramètres. Prix unitaire moyen pondéré, mis à jour à chaque bon de livraison. Prix fictifs.</p></div>';
+  }else{
+    const lieux=['DEP'].concat(chCours().map(c=>c.id));
+    if(!lieux.includes(U.sl)&&U.sl!=='all')U.sl='DEP';
+    const l=U.sl;
+    const synth=lieux.map(x=>[esc(lieuNom(x)),'<span class="num">'+S.articles.filter(a=>sq(m,x,a.id)>0).length+'</span>','<span class="num">'+mru(stValue(m,x))+'</span>','<span class="num">'+lowStock(m).filter(y=>y.l===x).length+'</span>']);
+    const arts=S.articles.filter(a=>sq(m,l,a.id)>0||(l!=='DEP'&&avgConso(l,a.id)>0));
+    const rows=arts.map(a=>{const q=sq(m,l,a.id),st=stState(m,l,a.id);return [esc(a.nom),esc(a.unite),'<span class="num">'+qf(q)+'</span>','<span class="num">'+(l==='DEP'?qf(a.seuilD):(avgConso(l,a.id)>0?'< '+S.params.couv+' j ('+qf(Math.round(avgConso(l,a.id)*S.params.couv*10)/10)+')':'—'))+'</span>','<span class="num">'+mru(a.pu)+'</span>','<span class="num">'+mru(q*a.pu)+'</span>',st==='bas'?'<span class="badge bad">Sous le seuil</span>':'<span class="badge ok">OK</span>']});
+    body='<div class="card"><div class="card-h"><h2>Valeur du stock par lieu</h2></div>'+T([['Lieu'],['Articles en stock','right'],['Valeur','right'],['Sous le seuil','right']],synth)+'</div><div class="sep"></div>'+
+      '<div class="card"><div class="card-h"><h2>Stock détaillé</h2><button class="btn sm" data-act="rep" data-r="stock" data-id="'+l+'">'+ic('print','sm')+'État de stock</button></div><div class="filters">'+sel('Lieu','sl',lieux.map(x=>[x,lieuNom(x)]),l).replace('<select','<select data-ui="sl"')+'</div>'+(rows.length?T([['Matériau'],['Unité'],['Quantité','right'],['Seuil','right'],['PU moyen','right'],['Valeur','right'],['État']],rows,'wide'):emptyBox('Aucun article en stock à cet endroit.'))+
+      '<p class="small muted" style="margin:10px 0 0">Valeur = quantité × prix unitaire moyen (indicatif, prix fictifs).</p></div>';
+  }
+  return viewHead('Stock de matériaux',btns)+tabs('#/stock/',ST_TABS,tab)+body;
+}
+
+/* ---------- pointage ---------- */
+const PT_TABS=[['jour','Pointage du jour'],['recap','Récapitulatif'],['ouvriers','Ouvriers']];
+function vPointage(tab){
+  tab=tab||'jour';
+  const note='<div class="notice warn"><b>Estimation interne, pas une paie officielle.</b> Montant = taux journalier × jours (heures supplémentaires majorées de '+pc(S.params.majHS)+', taux [À VÉRIFIER] : le Code du travail, art. 172, ne fixe pas ce taux). Ni cotisations CNSS, ni impôts, ni congés : la paie et les déclarations restent faites par l’entreprise.</div>';
+  let body='';
+  if(tab==='recap')body=pRecap();else if(tab==='ouvriers')body=pOuv();else body=pJour();
+  return viewHead('Pointage des ouvriers')+note+tabs('#/pointage/',PT_TABS,tab)+body;
+}
+function pJour(){
+  const T0=TODAY();
+  if(!U.pd||!validDate(U.pd)||U.pd>T0)U.pd=T0;
+  const cs=chCours();
+  if(!cs.length)return '<div class="card">'+emptyBox('Aucun chantier en cours.')+'</div>';
+  if(!U.pc||!cs.some(c=>c.id===U.pc))U.pc=cs[0].id;
+  const d=U.pd,recs={};S.pointages.filter(p=>p.date===d).forEach(p=>recs[p.oid]=p);
+  const list=S.ouvriers.filter(w=>w.actif&&(U.pall||w.cid===U.pc||(recs[w.id]&&recs[w.id].cid===U.pc)));
+  const mine=S.pointages.filter(p=>p.date===d&&p.cid===U.pc);
+  const notP=list.filter(w=>!recs[w.id]).length;
+  const rows=list.map(w=>{
+    const r=recs[w.id],else_=r&&r.cid!==U.pc,dis=else_?' disabled':'';
+    const b=(s,l,cl)=>'<button class="'+(cl||'')+'" data-act="pt" data-o="'+w.id+'" data-s="'+s+'" aria-pressed="'+(!!r&&!else_&&r.st===s)+'"'+dis+'>'+l+'</button>';
+    return ['<b>'+esc(w.nom)+'</b><div class="ps">'+esc(w.metier)+' · '+w.statut+'</div>','<span class="num">'+mru(w.taux)+'</span>','<div class="seg3" role="group" aria-label="Pointage de '+esc(w.nom)+'">'+b('present','Présent')+b('demi','½ jour')+b('absent','Absent','a')+'</div>',
+      '<input class="inp hsin" type="number" min="0" max="12" step="0.5" inputmode="decimal" data-act="hs" data-o="'+w.id+'" value="'+(r&&!else_?r.hs:0)+'" aria-label="Heures supplémentaires de '+esc(w.nom)+'"'+(!r||else_||r.st==='absent'?' disabled':'')+'>',
+      else_?'<span class="small muted">Pointé sur '+esc(lieuCourt(r.cid))+'</span>':(r?'<span class="num">'+mru(pAmt(r))+'</span>':'<span class="small muted">Non pointé</span>')];
+  });
+  const tot=mine.reduce((s,p)=>s+pAmt(p),0),pres=mine.filter(p=>p.st!=='absent').length;
+  return '<div class="card"><div class="filters">'+fld('Date','pd',d,{type:'date',attrs:'max="'+T0+'" data-ui="pd"'})+sel('Chantier','pc',cs.map(c=>[c.id,c.code+' · '+c.nom]),U.pc).replace('<select','<select data-ui="pc"')+
+    '<div class="field" style="flex:0 0 auto"><label>&nbsp;</label><label class="btn" style="gap:8px"><input type="checkbox" data-ui="pall"'+(U.pall?' checked':'')+'> Tous les ouvriers</label></div></div>'+
+    '<div class="grid kpis"><div class="kpi"><div class="l">Présents</div><div class="v">'+pres+'</div><div class="s">sur ce chantier</div></div><div class="kpi"><div class="l">Non pointés</div><div class="v'+(notP?' warn':'')+'">'+notP+'</div><div class="s">dans la liste</div></div><div class="kpi"><div class="l">Montant du jour</div><div class="v">'+mru(tot)+'</div><div class="s">indicatif</div></div></div>'+
+    '<div class="btns" style="margin-bottom:12px"><button class="btn" data-act="pt-all"'+(notP?'':' disabled')+'>'+ic('check','sm')+'Marquer tous les non pointés présents</button><button class="btn" data-act="rep" data-r="point" data-id="'+U.pc+'">'+ic('print','sm')+'État de pointage</button></div>'+
+    (rows.length?T([['Ouvrier'],['Taux / jour','right'],['Pointage'],['Heures sup.'],['Montant du jour','right']],rows,'wide'):emptyBox('Aucun ouvrier pour ce chantier. Cochez « Tous les ouvriers ».'))+
+    '<p class="small muted" style="margin:10px 0 0">Un ouvrier ne peut être pointé qu’une fois par jour (sur un seul chantier). Recliquer sur le même choix annule le pointage.</p></div>';
+}
+function recapData(from,to,cid){
+  const ws={};
+  S.pointages.filter(p=>p.date>=from&&p.date<=to&&(cid==='all'||p.cid===cid)).forEach(p=>{const w=ws[p.oid]||(ws[p.oid]={p:{},j:0,hs:0,b:0,h:0});w.p[p.date]=p;w.j+=jours(p);w.hs+=jours(p)?p.hs:0;w.b+=pBase(p);w.h+=pHsAmt(p)});
+  return ws;
+}
+function periodOf(){
+  const T0=TODAY();
+  if(!U.rd||!validDate(U.rd))U.rd=T0;
+  return U.rt==='quinzaine'?quinzRange(U.rd):weekRange(U.rd);
+}
+function pRecap(){
+  const [from,to]=periodOf(),T0=TODAY(),days=dayList(from,to),ws=recapData(from,to,U.rc);
+  const ids=Object.keys(ws).sort((a,b)=>ouv(a).nom<ouv(b).nom?-1:1);
+  const rows=ids.map(id=>{const w=ouv(id),x=ws[id];return ['<b>'+esc(w.nom)+'</b><div class="ps">'+esc(w.metier+' · '+w.statut)+'</div>','<div class="strip">'+days.map(d=>{const p=x.p[d];const cl=!p?'':p.st==='present'?'p':p.st==='demi'?'h':'a';return '<i class="'+cl+'" title="'+fd(d)+'">'+(p?(p.st==='present'?'P':p.st==='demi'?'½':'A'):'·')+'</i>'}).join('')+'</div>','<span class="num">'+qf(x.j)+'</span>','<span class="num">'+qf(x.hs)+' h</span>','<span class="num">'+mru(x.b+x.h)+'</span>']});
+  const tot=ids.reduce((s,id)=>s+ws[id].b+ws[id].h,0),tj=ids.reduce((s,id)=>s+ws[id].j,0);
+  const perCh=S.chantiers.map(c=>{const w=recapData(from,to,c.id);const k=Object.keys(w);return [esc(c.code+' · '+c.nom),'<span class="num">'+qf(k.reduce((s,i)=>s+w[i].j,0))+'</span>','<span class="num">'+mru(k.reduce((s,i)=>s+w[i].b+w[i].h,0))+'</span>']}).filter(r=>r[2]!=='<span class="num">0 MRU</span>');
+  return '<div class="card"><div class="filters">'+sel('Période','rt',[['semaine','Semaine (lundi à dimanche)'],['quinzaine','Quinzaine (1-15 ou 16-fin)']],U.rt).replace('<select','<select data-ui="rt"')+fld('Date dans la période','rd',U.rd,{type:'date',attrs:'max="'+T0+'" data-ui="rd"'})+sel('Chantier','rc',optsCh(null,true),U.rc).replace('<select','<select data-ui="rc"')+'</div>'+
+    '<div class="grid kpis"><div class="kpi"><div class="l">Période</div><div class="v" style="font-size:1.05rem">'+fd(from)+' → '+fd(to)+'</div></div><div class="kpi"><div class="l">Jours pointés</div><div class="v">'+qf(tj)+'</div><div class="s">'+ids.length+' ouvriers</div></div><div class="kpi"><div class="l">Montant à payer (indicatif)</div><div class="v">'+mru(tot)+'</div><div class="s">pas une paie officielle</div></div></div>'+
+    '<div class="btns" style="margin-bottom:12px"><button class="btn primary" data-act="rep" data-r="point" data-id="'+U.rc+'">'+ic('print','sm')+'État de pointage de la période</button></div>'+
+    (rows.length?T([['Ouvrier'],['Jours (P présent, ½ demi, A absent)'],['Jours payés','right'],['Heures sup.','right'],['Montant indicatif','right']],rows,'wide'):emptyBox('Aucun pointage sur cette période.'))+'</div>'+
+    '<div class="sep"></div><div class="card"><div class="card-h"><h2>Coût de main-d’œuvre par chantier (période)</h2></div>'+(perCh.length?T([['Chantier'],['Jours','right'],['Montant indicatif','right']],perCh):emptyBox('Aucun coût sur la période.'))+'</div>';
+}
+function pOuv(){
+  const rows=S.ouvriers.map(w=>['<b>'+esc(w.nom)+'</b>',esc(w.metier),'<span class="badge">'+w.statut+'</span>','<span class="num">'+mru(w.taux)+'</span>',esc(w.cid?lieuCourt(w.cid):'Volant'),w.actif?'<span class="badge ok">Actif</span>':'<span class="badge">Inactif</span>','<div class="acts"><button class="btn sm text" data-act="edit-ouv" data-id="'+w.id+'">'+ic('edit','sm')+'Modifier</button></div>']);
+  return '<div class="card"><div class="card-h"><h2>Liste des ouvriers</h2><button class="btn sm primary" data-act="new-ouv">'+ic('add','sm')+'Nouvel ouvrier</button></div>'+T([['Nom (fictif)'],['Métier'],['Statut'],['Taux / jour','right'],['Chantier habituel'],['État'],['']],rows,'wide')+'<p class="small muted" style="margin:10px 0 0">Noms et taux fictifs. Permanents : normalement mensualisés, le montant affiché reste indicatif.</p></div>';
+}
+
+/* ---------- devis ---------- */
+const DV_TABS=[['liste','Devis'],['bordereau','Bordereau de prix']];
+function vDevis(tab){
+  tab=tab||'liste';
+  const tvaN='<div class="notice warn">TVA au taux de <b>'+pc(S.params.tva)+'</b> : 16 % : CGI 2023, art. 230 (assujettissement à partir de 3 000 000 MRU, art. 211-2), <b>à confirmer selon votre régime</b>. Modifiable dans les paramètres.</div>';
+  if(tab==='bordereau'){
+    const rows=S.bordereau.map(b=>['<b>'+esc(b.code)+'</b>',esc(b.famille),esc(b.lib),esc(b.unite),'<span class="num">'+mru(b.pu)+'</span>','<div class="acts"><button class="btn sm text" data-act="edit-bp" data-id="'+b.id+'">'+ic('edit','sm')+'Modifier</button></div>']);
+    return viewHead('Devis','<button class="btn primary" data-act="new-bp">'+ic('add','sm')+'Nouvel ouvrage</button>')+tvaN+tabs('#/devis/',DV_TABS,tab)+'<div class="card"><div class="card-h"><h2>Bordereau de prix unitaires</h2><span class="sub">'+S.bordereau.length+' ouvrages · prix fictifs, hors taxes</span></div>'+T([['Code'],['Famille'],['Ouvrage'],['Unité'],['Prix unitaire HT','right'],['']],rows,'wide')+'</div>';
+  }
+  const f=U.dv;
+  const list=S.devis.filter(d=>f==='all'||d.statut===f).slice().sort((a,b)=>a.num<b.num?1:-1);
+  const acc=S.devis.filter(d=>d.statut==='accepte').reduce((s,d)=>s+devisCalc(d).ht,0),att=S.devis.filter(d=>d.statut==='envoye'||d.statut==='brouillon').reduce((s,d)=>s+devisCalc(d).ht,0);
+  const rows=list.map(d=>{const k=devisCalc(d);return ['<a class="pn" href="#/devis/detail/'+d.id+'">'+esc(d.num)+' · '+esc(d.objet)+'</a><div class="ps">'+esc(d.client)+'</div>',fd(d.date),'<span class="num">'+mru(k.ht)+'</span>','<span class="num">'+mru(k.ttc)+'</span>','<span class="badges"><span class="badge '+(d.statut==='accepte'?'ok':d.statut==='refuse'?'bad':'')+'">'+DV_ST[d.statut]+'</span>'+(d.chantierId?'<span class="badge">Chantier '+esc(lieuCourt(d.chantierId))+'</span>':'')+'</span>','<div class="acts"><a class="btn sm text" href="#/devis/detail/'+d.id+'">Ouvrir</a></div>']});
+  return viewHead('Devis','<button class="btn primary" data-act="new-dv">'+ic('add','sm')+'Nouveau devis</button>')+tvaN+tabs('#/devis/',DV_TABS,tab)+
+    '<div class="grid kpis"><div class="kpi"><div class="l">Devis</div><div class="v">'+S.devis.length+'</div></div><div class="kpi"><div class="l">Acceptés (HT)</div><div class="v">'+mru(acc)+'</div></div><div class="kpi"><div class="l">En attente (HT)</div><div class="v">'+mru(att)+'</div></div></div>'+
+    '<div class="card"><div class="filters">'+sel('Statut','dv',[['all','Tous'],['brouillon','Brouillons'],['envoye','Envoyés'],['accepte','Acceptés'],['refuse','Refusés']],f).replace('<select','<select data-ui="dv"')+'</div>'+(rows.length?T([['Devis'],['Date'],['Total HT','right'],['Total TTC','right'],['Statut'],['']],rows,'wide'):emptyBox('Aucun devis.'))+'</div>';
+}
+function vDevisDetail(id){
+  const d=byId(S.devis,id);if(!d)return viewHead('Devis introuvable')+'<a class="btn" href="#/devis">Retour aux devis</a>';
+  const k=devisCalc(d),edit=d.statut==='brouillon'||d.statut==='envoye';
+  const lots=k.lots.map(x=>{
+    const rows=x.l.lignes.map(l=>[esc(l.des)+(l.bp?'':' <span class="badge">ligne libre</span>'),esc(l.u),'<span class="num">'+qf(l.qte)+'</span>','<span class="num">'+mru(l.pu)+'</span>','<span class="num">'+mru(Math.round(l.qte*l.pu))+'</span>',edit?'<div class="acts"><button class="btn sm text" data-act="edit-dl" data-d="'+d.id+'" data-l="'+x.l.id+'" data-id="'+l.id+'">'+ic('edit','sm')+'Modifier</button><button class="btn sm text danger" data-act="del-dl" data-d="'+d.id+'" data-l="'+x.l.id+'" data-id="'+l.id+'">'+ic('del','sm')+'</button></div>':'']);
+    return '<div class="card"><div class="card-h"><div class="grow"><h2>'+esc(x.l.nom)+'</h2><span class="sub">Sous-total HT : '+mru(x.st)+'</span></div>'+(edit?'<div class="btns"><button class="btn sm" data-act="new-dl" data-d="'+d.id+'" data-l="'+x.l.id+'">'+ic('add','sm')+'Ligne</button><button class="btn sm text danger" data-act="del-dlot" data-d="'+d.id+'" data-l="'+x.l.id+'">Supprimer le lot</button></div>':'')+'</div>'+(rows.length?T([['Désignation'],['Unité'],['Quantité','right'],['Prix unitaire','right'],['Montant HT','right'],['']],rows,'wide'):emptyBox('Aucune ligne.'))+'</div>';
+  }).join('');
+  const act=(d.statut==='brouillon'?'<button class="btn" data-act="dv-st" data-id="'+d.id+'" data-s="envoye">Marquer envoyé</button>':'')+(d.statut==='envoye'?'<button class="btn" data-act="dv-st" data-id="'+d.id+'" data-s="accepte">Accepté</button><button class="btn" data-act="dv-st" data-id="'+d.id+'" data-s="refuse">Refusé</button>':'')+
+    (d.statut==='refuse'||(d.statut==='accepte'&&!d.chantierId)?'<button class="btn" data-act="dv-st" data-id="'+d.id+'" data-s="brouillon">Rouvrir en brouillon</button>':'')+
+    (d.statut==='accepte'&&!d.chantierId?'<button class="btn primary" data-act="conv" data-id="'+d.id+'">Convertir en chantier</button>':'')+
+    (d.chantierId?'<a class="btn" href="#/chantier/'+d.chantierId+'">Voir le chantier '+esc(lieuCourt(d.chantierId))+'</a>':'');
+  return backLink('#/devis','Tous les devis')+viewHead(d.num+' · '+d.objet,(edit?'<button class="btn" data-act="edit-dv" data-id="'+d.id+'">'+ic('edit','sm')+'Modifier</button>':'')+'<button class="btn primary" data-act="rep" data-r="devis" data-id="'+d.id+'">'+ic('print','sm')+'Fiche de devis (A4)</button>')+
+    '<div class="card"><div class="info"><div><span>Client (fictif)</span><b>'+esc(d.client)+'</b></div><div><span>Date</span><b>'+fd(d.date)+'</b></div><div><span>Validité</span><b>'+d.valid+' jours (→ '+fd(addD(d.date,d.valid))+')</b></div><div><span>Statut</span><b>'+DV_ST[d.statut]+'</b></div><div><span>Taux de TVA</span><b>'+pc(d.tva)+' <span style="display:inline;color:#646a73">(CGI art. 230)</span></b></div><div><span>Chantier lié</span><b>'+(d.chantierId?esc(lieuNom(d.chantierId)):'—')+'</b></div></div>'+(act?'<div class="btns" style="margin-top:16px">'+act+'</div>':'')+(!edit?'<p class="small muted" style="margin:12px 0 0">Devis accepté : verrouillé. Rouvrez-le en brouillon pour le modifier.</p>':'')+'</div><div class="sep"></div>'+
+    (lots||'<div class="card">'+emptyBox('Aucun lot : ajoutez-en un.')+'</div>')+(edit?'<div class="btns" style="margin:16px 0"><button class="btn" data-act="new-dlot" data-d="'+d.id+'">'+ic('add','sm')+'Ajouter un lot</button></div>':'')+
+    '<div class="card"><div class="info"><div><span>Total HT</span><b class="num">'+mru(k.ht)+'</b></div><div><span>TVA ('+pc(d.tva)+', CGI art. 230)</span><b class="num">'+mru(k.tva)+'</b></div><div><span>Total TTC</span><b class="num">'+mru(k.ttc)+'</b></div></div></div>';
+}
+
+/* ---------- rapports ---------- */
+function vRapports(){
+  const R=U.rp,T0=TODAY(),cs=S.chantiers,c0=cs[0].id;
+  R.h=R.h||c0;R.hd=R.hd||T0;R.pc=R.pc||'all';R.sc=R.sc||c0;R.dv=R.dv||(S.devis[0]||{}).id;R.sl=R.sl||'all';
+  const sc=chOf(R.sc)||cs[0];
+  const sn=sc.situations.map(s=>[String(s.n),'Situation n° '+s.n+' ('+fd(s.date)+')']);
+  const card=(t,d,f,b)=>'<div class="card"><div class="card-h"><h2>'+t+'</h2></div><p class="small muted" style="margin:0 0 12px">'+d+'</p><div class="form">'+f+'</div><div class="btns" style="margin-top:14px">'+b+'</div></div>';
+  const rp=(k,l)=>'<button class="btn primary" data-act="rep" data-r="'+k+'" data-from="rapports">'+ic('print','sm')+l+'</button>';
+  const rs=(k,opts,val)=>sel(({h:'Chantier',pc:'Chantier',sc:'Chantier',dv:'Devis',sl:'Lieu'})[k],'r_'+k,opts,val).replace('<select','<select data-uir="'+k+'"');
+  return viewHead('Rapports imprimables')+'<div class="notice">Rapports A4 prêts à imprimer (Ctrl+P ou bouton Imprimer). Documents de travail internes préparés par l’entreprise : ils ne remplacent ni la situation certifiée du maître d’œuvre, ni une paie, ni un document officiel.</div><div class="rp-grid">'+
+    card('Rapport hebdomadaire de chantier','Avancement, journal, main-d’œuvre, matériaux et incidents de la semaine.',rs('h',optsCh(),R.h)+fld('Date dans la semaine','r_hd',R.hd,{type:'date',attrs:'max="'+T0+'" data-uir="hd"'}),rp('hebdo','Rapport hebdomadaire'))+
+    card('État de pointage','Pointage de la période choisie (semaine ou quinzaine), montant indicatif.',rs('pc',optsCh(null,true),R.pc)+sel('Période','r_rt',[['semaine','Semaine'],['quinzaine','Quinzaine']],U.rt).replace('<select','<select data-ui="rt"')+fld('Date dans la période','r_rd',U.rd||T0,{type:'date',attrs:'max="'+T0+'" data-ui="rd"'}),rp('point','État de pointage'))+
+    card('État de stock','Quantités et valeur du stock du dépôt, d’un chantier ou de tous les lieux.',rs('sl',[['all','Tous les lieux']].concat(['DEP'].concat(chCours().map(c=>c.id)).map(x=>[x,lieuNom(x)])),R.sl),rp('stock','État de stock'))+
+    card('Situation de travaux','Situation n° N d’un chantier : cumul, retenue de garantie, net à facturer.',rs('sc',optsCh(),R.sc)+(sn.length?sel('Situation','r_sn',sn,R.sn&&sc.situations.some(s=>String(s.n)===String(R.sn))?R.sn:sn[sn.length-1][0]).replace('<select','<select data-uir="sn"'):''),sn.length?rp('sit','Situation de travaux'):'<span class="small muted">Aucune situation pour ce chantier.</span>')+
+    card('Fiche de devis','Devis quantitatif et estimatif par lot, avec TVA.',rs('dv',S.devis.map(d=>[d.id,d.num+' · '+d.objet]),R.dv),rp('devis','Fiche de devis'))+'</div>';
+}
+
+/* ---------- actions ---------- */
+const ACT={},CHG={};
+const T0f=()=>TODAY();
+function commit(){save();render()}
+function ask(msg,okAct,attrs,label){
+  openModal('Confirmation','<p style="margin:0">'+esc(msg)+'</p>',cancelBtn+'<button class="btn primary" data-act="'+okAct+'" '+Object.keys(attrs||{}).map(k=>'data-'+k+'="'+esc(attrs[k])+'"').join(' ')+'>'+esc(label||'Confirmer')+'</button>',{cls:'narrow',nofocus:true});
+}
+ACT.close=closeModal;
+ACT.ovl=closeModal;
+ACT.bar=el=>{const i=$('#chartInfo');if(i){i.innerHTML='<b>'+fd(el.dataset.d)+'</b> : '+el.dataset.v+' ouvrier'+(el.dataset.v>1?'s':'')+' pointé'+(el.dataset.v>1?'s':'');$$('.chart .bar').forEach(b=>b.classList.remove('sel'));el.classList.add('sel')}};
+
+/* chantiers */
+function chForm(c){
+  c=c||{};
+  const n=S.chantiers.length+1;
+  return '<div class="form">'+fld('Code','code',c.code||('CH-'+pad(n)),{})+fld('Nom du chantier','nom',c.nom||'',{})+fld('Maître d’ouvrage (nom fictif)','moa',c.moa||'',{full:true})+fld('Lieu','lieu',c.lieu||'',{full:true})+
+    fld('Début prévu','debut',c.debut||T0f(),{type:'date'})+fld('Fin prévue','fin',c.fin||addD(T0f(),120),{type:'date'})+fld('Budget (coût prévu), MRU','budget',c.budget!=null?c.budget:'',{dec:1})+fld('Retenue de garantie, %','retenue',c.retenue!=null?c.retenue:S.params.retenue,{dec:1,hint:'[À VÉRIFIER] selon le marché'})+
+    (c.id?fld('Reprise main-d’œuvre avant la démo, MRU','moAvant',c.couts.moAvant,{dec:1})+fld('Reprise matériaux avant la démo, MRU','matAvant',c.couts.matAvant,{dec:1})+fld('Autres frais (location, sous-traitance), MRU','autres',c.couts.autres,{dec:1,full:true}):'')+'</div>';
+}
+function chRead(id){
+  const nom=gv('nom'),code=gv('code'),moa=gv('moa'),debut=gv('debut'),fin=gv('fin'),bud=gn('budget'),ret=gn('retenue');
+  if(!code)return fail('Le code du chantier est obligatoire.','code');
+  if(S.chantiers.some(c=>c.id!==id&&c.code.toLowerCase()===code.toLowerCase()))return fail('Ce code est déjà utilisé par un autre chantier.','code');
+  if(!nom)return fail('Le nom du chantier est obligatoire.','nom');
+  if(!moa)return fail('Le maître d’ouvrage est obligatoire.','moa');
+  if(!validDate(debut))return fail('Date de début invalide.','debut');
+  if(!validDate(fin))return fail('Date de fin invalide.','fin');
+  if(fin<debut)return fail('La fin prévue ne peut pas précéder le début.','fin');
+  if(!(bud>=0)||!isFinite(bud))return fail('Budget : nombre positif ou nul attendu.','budget');
+  if(!(ret>=0&&ret<=100))return fail('Retenue de garantie : entre 0 et 100 %.','retenue');
+  return {nom,code,moa,lieu:gv('lieu'),debut,fin,budget:Math.round(bud),retenue:ret};
+}
+ACT['new-ch']=()=>openModal('Nouveau chantier',chForm(),cancelBtn+'<button class="btn primary" data-act="sv-ch">Créer</button>');
+ACT['edit-ch']=el=>openModal('Modifier le chantier',chForm(chOf(el.dataset.id)),cancelBtn+'<button class="btn primary" data-act="sv-ch" data-id="'+el.dataset.id+'">Enregistrer</button>');
+ACT['sv-ch']=el=>{
+  const id=el.dataset.id,v=chRead(id);if(!v)return;
+  if(id){
+    const c=chOf(id),mo=gn('moAvant'),ma=gn('matAvant'),au=gn('autres');
+    if(![mo,ma,au].every(x=>isFinite(x)&&x>=0))return fail('Les montants de reprise doivent être des nombres positifs ou nuls.','moAvant');
+    Object.assign(c,v);c.couts={moAvant:Math.round(mo),matAvant:Math.round(ma),autres:Math.round(au)};
+  }else{
+    S.chantiers.push(Object.assign({id:uid('ch'),finReelle:'',statut:v.debut>T0f()?'prepa':'cours',couts:{moAvant:0,matAvant:0,autres:0},prevu:{},lots:[],journal:[],incidents:[],situations:[]},v));
+    location.hash='#/chantier/'+S.chantiers[S.chantiers.length-1].id+'/lots';
+  }
+  closeModal();commit();toast(id?'Chantier enregistré.':'Chantier créé : ajoutez ses lots.');
+};
+ACT['close-ch']=el=>{const c=chOf(el.dataset.id),av=chAv(c);if(av<99.95)return toast('Clôture impossible : avancement de '+pc(av)+' (100 % requis).',true);ask('Clôturer le chantier '+c.code+' ? Il ne sera plus proposé pour le pointage, les consommations ni les transferts.','ok-close',{id:c.id})};
+ACT['ok-close']=el=>{const c=chOf(el.dataset.id);c.statut='termine';c.finReelle=T0f();closeModal();commit();toast('Chantier clôturé.')};
+ACT['start-ch']=el=>{const c=chOf(el.dataset.id);if(c.debut>T0f())return toast('Début prévu le '+fd(c.debut)+' : modifiez la date de début pour démarrer maintenant.',true);c.statut='cours';commit();toast('Chantier démarré.')};
+
+/* lots et tâches */
+const lotBilled=(c,l)=>{const s=c.situations[c.situations.length-1];return s?(s.av[l.id]||0):0};
+ACT['new-lot']=el=>openModal('Nouveau lot','<div class="form">'+fld('Nom du lot','nom','',{full:true})+fld('Montant du lot HT, MRU','montant','',{dec:1})+'</div>',cancelBtn+'<button class="btn primary" data-act="sv-lot" data-c="'+el.dataset.c+'">Créer</button>');
+ACT['edit-lot']=el=>{const c=chOf(el.dataset.c),l=byId(c.lots,el.dataset.id);openModal('Modifier le lot','<div class="form">'+fld('Nom du lot','nom',l.nom,{full:true})+fld('Montant du lot HT, MRU','montant',l.montant,{dec:1})+'</div>',cancelBtn+'<button class="btn danger" data-act="del-lot" data-c="'+c.id+'" data-id="'+l.id+'">Supprimer</button><button class="btn primary" data-act="sv-lot" data-c="'+c.id+'" data-id="'+l.id+'">Enregistrer</button>')};
+ACT['sv-lot']=el=>{
+  const c=chOf(el.dataset.c),nom=gv('nom'),m=gn('montant');
+  if(!nom)return fail('Le nom du lot est obligatoire.','nom');
+  if(!isFinite(m)||m<0)return fail('Montant : nombre positif ou nul attendu.','montant');
+  if(el.dataset.id){const l=byId(c.lots,el.dataset.id);if(c.situations.length&&Math.round(m)!==l.montant)return fail('Le montant d’un lot ne peut plus changer une fois des situations émises.','montant');l.nom=nom;l.montant=Math.round(m)}
+  else c.lots.push({id:uid('l'),nom,montant:Math.round(m),taches:[]});
+  closeModal();commit();toast('Lot enregistré.');
+};
+ACT['del-lot']=el=>{
+  const c=chOf(el.dataset.c),l=byId(c.lots,el.dataset.id);
+  if(c.situations.length)return fail('Suppression impossible : des situations de travaux existent pour ce chantier.');
+  if(S.conso.some(x=>x.lieu===c.id&&x.lot===l.id))return fail('Suppression impossible : des consommations sont rattachées à ce lot.');
+  ask('Supprimer le lot « '+l.nom+' » et ses tâches ?','ok-del-lot',{c:c.id,id:l.id},'Supprimer');
+};
+ACT['ok-del-lot']=el=>{const c=chOf(el.dataset.c);c.lots=c.lots.filter(l=>l.id!==el.dataset.id);closeModal();commit();toast('Lot supprimé.')};
+function taskForm(t){
+  t=t||{};
+  return '<div class="form">'+fld('Intitulé de la tâche','nom',t.nom||'',{full:true})+fld('Poids dans le lot','poids',t.poids!=null?t.poids:'',{dec:1,hint:'valeur relative, ex. 30'})+fld('Avancement, %','av',t.av!=null?t.av:0,{dec:1})+
+    fld('Début prévu','dp',t.dp||T0f(),{type:'date'})+fld('Fin prévue','fp',t.fp||addD(T0f(),14),{type:'date'})+fld('Début réel','dr',t.dr||'',{type:'date',attrs:'max="'+T0f()+'"'})+fld('Fin réelle','fr',t.fr||'',{type:'date',attrs:'max="'+T0f()+'"'})+'</div>';
+}
+ACT['new-task']=el=>openModal('Nouvelle tâche',taskForm(),cancelBtn+'<button class="btn primary" data-act="sv-task" data-c="'+el.dataset.c+'" data-l="'+el.dataset.l+'">Créer</button>');
+ACT['edit-task']=el=>{const c=chOf(el.dataset.c),l=byId(c.lots,el.dataset.l);openModal('Modifier la tâche',taskForm(byId(l.taches,el.dataset.id)),cancelBtn+'<button class="btn danger" data-act="del-task" data-c="'+c.id+'" data-l="'+l.id+'" data-id="'+el.dataset.id+'">Supprimer</button><button class="btn primary" data-act="sv-task" data-c="'+c.id+'" data-l="'+l.id+'" data-id="'+el.dataset.id+'">Enregistrer</button>')};
+ACT['sv-task']=el=>{
+  const c=chOf(el.dataset.c),l=byId(c.lots,el.dataset.l),T0=T0f();
+  const nom=gv('nom'),po=gn('poids'),av=gn('av'),dp=gv('dp'),fp=gv('fp');let dr=gv('dr'),fr=gv('fr');
+  if(!nom)return fail('L’intitulé de la tâche est obligatoire.','nom');
+  if(!(po>0))return fail('Le poids doit être un nombre strictement positif.','poids');
+  if(!isFinite(av)||av<0||av>100)return fail('L’avancement doit être compris entre 0 et 100 %.','av');
+  if(!validDate(dp)||!validDate(fp))return fail('Dates prévues invalides.','dp');
+  if(fp<dp)return fail('La fin prévue ne peut pas précéder le début prévu.','fp');
+  if(dr&&!validDate(dr))return fail('Début réel invalide.','dr');
+  if(fr&&!validDate(fr))return fail('Fin réelle invalide.','fr');
+  if(dr>T0||fr>T0)return fail('Une date réelle ne peut pas être dans le futur.',dr>T0?'dr':'fr');
+  if(fr&&!dr)return fail('Renseignez le début réel avant la fin réelle.','dr');
+  if(dr&&fr&&fr<dr)return fail('La fin réelle ne peut pas précéder le début réel.','fr');
+  if(fr&&av<100)return fail('Une tâche terminée (fin réelle) doit être à 100 %.','av');
+  if(av>0&&!dr)dr=T0;
+  if(av>=100&&!fr)fr=T0<dr?dr:T0;
+  if(av>=100&&!dr)dr=fr;
+  const tmp={nom,poids:po,av,dp,fp,dr,fr};
+  const copy=l.taches.slice();const ix=el.dataset.id?copy.findIndex(t=>t.id===el.dataset.id):-1;
+  if(ix>=0)copy[ix]=Object.assign({},copy[ix],tmp);else copy.push(Object.assign({id:uid('t')},tmp));
+  const nav=lotAv({taches:copy});
+  if(nav+0.05<lotBilled(c,l))return fail('Avancement du lot ('+pc(nav)+') inférieur à celui déjà situé ('+pc(lotBilled(c,l))+') : un avancement facturé ne peut pas diminuer.','av');
+  if(ix>=0)Object.assign(l.taches[ix],tmp);else l.taches.push(Object.assign({id:uid('t')},tmp));
+  closeModal();commit();toast('Tâche enregistrée.');
+};
+ACT['del-task']=el=>{const c=chOf(el.dataset.c),l=byId(c.lots,el.dataset.l);if(c.situations.length)return fail('Suppression impossible : des situations de travaux existent.');ask('Supprimer cette tâche ?','ok-del-task',{c:c.id,l:l.id,id:el.dataset.id},'Supprimer')};
+ACT['ok-del-task']=el=>{const l=byId(chOf(el.dataset.c).lots,el.dataset.l);l.taches=l.taches.filter(t=>t.id!==el.dataset.id);closeModal();commit();toast('Tâche supprimée.')};
+
+/* journal et incidents */
+ACT['new-jr']=el=>{
+  const c=chOf(el.dataset.c),T0=T0f(),eff=S.pointages.filter(p=>p.date===T0&&p.cid===c.id&&p.st!=='absent').length;
+  openModal('Nouvelle entrée de journal','<div class="form">'+fld('Date','date',T0,{type:'date',attrs:'max="'+T0+'"'})+sel('Météo','meteo',METEO.map(x=>[x,x]),METEO[0])+fld('Effectif présent','effectif',eff,{dec:1,hint:'pré-rempli depuis le pointage du jour'})+fld('Photos (nombre)','photos',0,{dec:1})+area('Faits du jour','faits','')+'</div>',cancelBtn+'<button class="btn primary" data-act="sv-jr" data-c="'+c.id+'">Enregistrer</button>');
+};
+ACT['sv-jr']=el=>{
+  const c=chOf(el.dataset.c),d=gv('date'),ef=gn('effectif'),ph=gn('photos'),fa=gv('faits'),T0=T0f();
+  if(!validDate(d))return fail('Date invalide.','date');
+  if(d>T0)return fail('Le journal ne peut pas être daté dans le futur.','date');
+  if(d<c.debut)return fail('Date antérieure au début du chantier ('+fd(c.debut)+').','date');
+  if(c.journal.some(j=>j.date===d))return fail('Une entrée existe déjà pour le '+fd(d)+' : un seul journal par jour.','date');
+  if(!Number.isInteger(ef)||ef<0||ef>5000)return fail('Effectif : nombre entier positif ou nul.','effectif');
+  if(!Number.isInteger(ph)||ph<0||ph>500)return fail('Photos : nombre entier positif ou nul.','photos');
+  if(!fa)return fail('Décrivez les faits du jour.','faits');
+  c.journal.push({id:uid('j'),date:d,meteo:gv('meteo'),effectif:ef,faits:fa,photos:ph});
+  closeModal();commit();toast('Entrée ajoutée au journal.');
+};
+ACT['del-jr']=el=>ask('Supprimer cette entrée du journal ?','ok-del-jr',{c:el.dataset.c,id:el.dataset.id},'Supprimer');
+ACT['ok-del-jr']=el=>{const c=chOf(el.dataset.c);c.journal=c.journal.filter(j=>j.id!==el.dataset.id);closeModal();commit();toast('Entrée supprimée.')};
+ACT['new-inc']=el=>openModal('Signaler un incident','<div class="form">'+fld('Date','date',T0f(),{type:'date',attrs:'max="'+T0f()+'"'})+sel('Gravité','gravite',[['mineur','Mineur'],['moyen','Moyen'],['majeur','Majeur']],'mineur')+area('Description','texte','')+'</div>',cancelBtn+'<button class="btn primary" data-act="sv-inc" data-c="'+el.dataset.c+'">Enregistrer</button>');
+ACT['sv-inc']=el=>{
+  const c=chOf(el.dataset.c),d=gv('date'),tx=gv('texte');
+  if(!validDate(d)||d>T0f())return fail('Date invalide ou dans le futur.','date');
+  if(d<c.debut)return fail('Date antérieure au début du chantier.','date');
+  if(!tx)return fail('Décrivez l’incident.','texte');
+  c.incidents.push({id:uid('i'),date:d,gravite:gv('gravite'),texte:tx,statut:'ouvert'});closeModal();commit();toast('Incident enregistré.');
+};
+ACT['tog-inc']=el=>{const i=byId(chOf(el.dataset.c).incidents,el.dataset.id);i.statut=i.statut==='ouvert'?'résolu':'ouvert';commit()};
+
+/* situations */
+ACT['new-sit']=el=>{
+  const c=chOf(el.dataset.c);
+  if(!c.lots.length)return toast('Ajoutez d’abord des lots à ce chantier.',true);
+  const last=c.situations[c.situations.length-1];
+  const rows=c.lots.map(l=>{const prev=last?(last.av[l.id]||0):0,cur=Math.floor(lotAv(l)*10)/10;return fld(l.nom+' ('+mru(l.montant)+')','av_'+l.id,Math.max(prev,cur),{dec:1,hint:'déjà situé : '+pc(prev)+' · constaté : '+pc(lotAv(l)),full:true})}).join('');
+  openModal('Nouvelle situation de travaux n° '+(c.situations.length+1),'<div class="form">'+fld('Date de la situation','date',T0f(),{type:'date',attrs:'max="'+T0f()+'"'})+fld('Retenue de garantie, %','ret',c.retenue,{dec:1,hint:'plafond 5 % (décret 2022-083, art. 98)'})+'<div class="full small muted">Avancement cumulé facturé par lot (en %). Il ne peut ni diminuer, ni dépasser l’avancement constaté.</div>'+rows+'</div>',cancelBtn+'<button class="btn primary" data-act="sv-sit" data-c="'+c.id+'">Émettre la situation</button>',{cls:'wide'});
+};
+ACT['sv-sit']=el=>{
+  const c=chOf(el.dataset.c),last=c.situations[c.situations.length-1],d=gv('date'),ret=gn('ret'),av={};
+  if(!validDate(d))return fail('Date invalide.','date');
+  if(d>T0f())return fail('Une situation ne peut pas être datée dans le futur.','date');
+  if(d<c.debut||(last&&d<last.date))return fail('La date doit être postérieure à la situation précédente et au début du chantier.','date');
+  if(!(ret>=0&&ret<=100))return fail('Retenue de garantie : entre 0 et 100 %.','ret');
+  let up=false;
+  for(const l of c.lots){
+    const n='av_'+l.id,v=gn(n),prev=last?(last.av[l.id]||0):0;
+    if(!isFinite(v)||v<0||v>100)return fail('« '+l.nom+' » : pourcentage entre 0 et 100 attendu.',n);
+    if(v<prev)return fail('« '+l.nom+' » : l’avancement facturé ne peut pas diminuer (déjà situé '+pc(prev)+').',n);
+    if(v>lotAv(l)+0.05)return fail('« '+l.nom+' » : '+pc(v)+' dépasse l’avancement constaté ('+pc(lotAv(l))+').',n);
+    if(v>prev)up=true;av[l.id]=Math.round(v*10)/10;
+  }
+  if(!up)return fail('Aucun avancement nouveau par rapport à la situation précédente.');
+  c.situations.push({id:uid('s'),n:c.situations.length+1,date:d,ret,tva:S.params.tva,av});
+  closeModal();commit();toast('Situation n° '+c.situations.length+' émise.');
+};
+
+/* stock */
+const lieuOpts=()=>[['DEP','Dépôt central']].concat(chCours().map(c=>[c.id,c.code+' · '+c.nom]));
+const availTxt=(l,a,d)=>{const m=stockMapOf(buildEvents(S),d);const art=byId(S.articles,a);return 'Disponible : '+qf(sq(m,l,a))+' '+art.unite+' ('+lieuCourt(l)+(d<T0f()?', au '+fd(d):'')+')'};
+function mvErr(ev,art,lieu,label){
+  const e=ledgerError(ev);
+  if(e)return 'Stock insuffisant : '+byId(S.articles,e.e.a).nom+' à '+lieuCourt(e.k.split('|')[0])+', '+qf(Math.max(0,e.have))+' '+byId(S.articles,e.e.a).unite+' disponible(s) au '+fd(e.e.d)+(label?' ('+label+')':'')+'.';
+  return '';
+}
+const hint=id=>'<span class="small muted" id="'+id+'"></span>';
+CHG.av=()=>{const h=$('#avail');if(!h)return;const a=gv('art'),l=gv('from')||gv('lieu');if(a&&l)h.textContent=availTxt(l,a,validDate(gv('date'))?gv('date'):T0f())};
+ACT['new-tr']=el=>{
+  const to=el.dataset.c||(chCours()[0]?chCours()[0].id:'DEP');
+  openModal('Transfert de matériaux','<div class="form">'+fld('Date','date',T0f(),{type:'date',attrs:'max="'+T0f()+'" data-chg="av"'})+sel('Matériau','art',optsArt(),S.articles[0].id,{chg:'av'})+sel('Depuis','from',lieuOpts(),'DEP',{chg:'av'})+sel('Vers','to',lieuOpts(),to)+fld('Quantité','qte','',{dec:1,full:true})+'<div class="full">'+hint('avail')+'</div></div>',cancelBtn+'<button class="btn primary" data-act="sv-tr">Transférer</button>');
+  CHG.av();
+};
+ACT['sv-tr']=()=>{
+  const d=gv('date'),a=gv('art'),f=gv('from'),t=gv('to'),q=gn('qte');
+  if(!validDate(d)||d>T0f())return fail('Date invalide ou dans le futur.','date');
+  if(f===t)return fail('Le départ et la destination doivent être différents.','to');
+  if(!(q>0)||!isFinite(q))return fail('La quantité doit être strictement positive.','qte');
+  const c=chOf(t);if(c&&d<c.debut)return fail('Date antérieure au début du chantier de destination.','date');
+  const tr={id:uid('tr'),date:d,from:f,to:t,art:a,qte:r3(q)};
+  const m=mvErr(buildEvents({bl:S.bl,transferts:S.transferts.concat([tr]),conso:S.conso}),a,f);
+  if(m)return fail(m,'qte');
+  S.transferts.push(tr);closeModal();commit();toast('Transfert enregistré.');
+};
+function lotOpts(cid){const c=chOf(cid);return c?c.lots.map(l=>[l.id,l.nom]):[]}
+CHG.cons=()=>{const s=$('#modalRoot [name="lot"]');if(s){s.innerHTML=lotOpts(gv('lieu')).map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('')}CHG.av()};
+ACT['new-conso']=el=>{
+  const cs=chCours();if(!cs.length)return toast('Aucun chantier en cours.',true);
+  const c=el.dataset.c&&chOf(el.dataset.c)&&chOf(el.dataset.c).statut==='cours'?el.dataset.c:cs[0].id;
+  openModal('Consommation de matériaux','<div class="form">'+fld('Date','date',T0f(),{type:'date',attrs:'max="'+T0f()+'" data-chg="av"'})+sel('Chantier','lieu',cs.map(x=>[x.id,x.code+' · '+x.nom]),c,{chg:'cons'})+sel('Lot','lot',lotOpts(c),'')+sel('Matériau','art',optsArt(),S.articles[0].id,{chg:'av'})+fld('Quantité','qte','',{dec:1,full:true})+'<div class="full">'+hint('avail')+'</div></div>',cancelBtn+'<button class="btn primary" data-act="sv-conso">Enregistrer</button>');
+  CHG.av();
+};
+ACT['sv-conso']=()=>{
+  const d=gv('date'),c=chOf(gv('lieu')),a=gv('art'),q=gn('qte'),lot=gv('lot');
+  if(!validDate(d)||d>T0f())return fail('Date invalide ou dans le futur.','date');
+  if(!c||c.statut!=='cours')return fail('Choisissez un chantier en cours.','lieu');
+  if(d<c.debut)return fail('Date antérieure au début du chantier.','date');
+  if(!lot||!c.lots.some(l=>l.id===lot))return fail('Choisissez le lot concerné (ajoutez des lots au chantier si besoin).','lot');
+  if(!(q>0)||!isFinite(q))return fail('La quantité doit être strictement positive.','qte');
+  const x={id:uid('co'),date:d,lieu:c.id,lot,art:a,qte:r3(q),pu:byId(S.articles,a).pu};
+  const m=mvErr(buildEvents({bl:S.bl,transferts:S.transferts,conso:S.conso.concat([x])}),a,c.id);
+  if(m)return fail(m,'qte');
+  S.conso.push(x);closeModal();commit();toast('Consommation enregistrée.');
+};
+function blRow(i,a,q,p){
+  return '<div class="lrow" data-row="'+i+'"><div class="field art"><label>Matériau</label><select class="inp" data-r="art" data-chg="blp">'+optsArt().map(x=>'<option value="'+x[0]+'"'+(x[0]===a?' selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select></div><div class="field"><label>Quantité</label><input class="inp" data-r="qte" inputmode="decimal" value="'+esc(q)+'"></div><div class="field"><label>Prix unitaire</label><input class="inp" data-r="pu" inputmode="decimal" value="'+esc(p)+'"></div><button class="x" data-act="bl-del" aria-label="Retirer la ligne" type="button">'+ic('del','sm')+'</button></div>';
+}
+CHG.blp=el=>{const row=el.closest('.lrow');const a=byId(S.articles,el.value);if(a&&row)row.querySelector('[data-r=pu]').value=a.pu};
+ACT['new-bl']=()=>{
+  const a0=S.articles[0];
+  openModal('Bon de livraison fournisseur','<div class="form">'+fld('N° du bon','num','')+fld('Date de livraison','date',T0f(),{type:'date',attrs:'max="'+T0f()+'"'})+sel('Fournisseur (fictif)','fid',S.fournisseurs.map(f=>[f.id,f.nom]),S.fournisseurs[0]?S.fournisseurs[0].id:'')+sel('Reçu à','lieu',lieuOpts(),'DEP')+'<div class="full" id="bl-rows">'+blRow(0,a0.id,'',a0.pu)+'</div><div class="full"><button class="btn sm" data-act="bl-add" type="button">'+ic('add','sm')+'Ajouter une ligne</button></div></div>',cancelBtn+'<button class="btn primary" data-act="sv-bl">Enregistrer le bon</button>',{cls:'wide'});
+};
+ACT['bl-add']=()=>{const r=$('#bl-rows'),n=r.children.length;if(n>=10)return fail('10 lignes maximum par bon.');const a=S.articles[Math.min(n,S.articles.length-1)];r.insertAdjacentHTML('beforeend',blRow(n,a.id,'',a.pu))};
+ACT['bl-del']=el=>{const r=$('#bl-rows');if(r.children.length<=1)return fail('Un bon comporte au moins une ligne.');el.closest('.lrow').remove()};
+ACT['sv-bl']=()=>{
+  const num=gv('num'),d=gv('date'),fid=gv('fid'),lieu=gv('lieu');
+  if(!num)return fail('Le numéro du bon est obligatoire.','num');
+  if(!validDate(d)||d>T0f())return fail('Date invalide ou dans le futur.','date');
+  if(S.bl.some(b=>b.fid===fid&&b.num.toLowerCase()===num.toLowerCase()))return fail('Ce numéro de bon existe déjà pour ce fournisseur.','num');
+  const c=chOf(lieu);if(c&&d<c.debut)return fail('Date antérieure au début du chantier.','date');
+  const lignes=[],seen=new Set();
+  for(const row of $$('#bl-rows .lrow')){
+    const a=row.querySelector('[data-r=art]').value,q=pnum(row.querySelector('[data-r=qte]').value),p=pnum(row.querySelector('[data-r=pu]').value);
+    if(row.querySelector('[data-r=qte]').value.trim()===''||!(q>0)||!isFinite(q))return fail('Chaque ligne doit avoir une quantité strictement positive.');
+    if(!isFinite(p)||p<0||row.querySelector('[data-r=pu]').value.trim()==='')return fail('Prix unitaire : nombre positif ou nul attendu.');
+    if(seen.has(a))return fail('Le même matériau figure deux fois sur ce bon : regroupez les lignes.');
+    seen.add(a);lignes.push({art:a,qte:r3(q),pu:Math.round(p)});
+  }
+  const tot=stockNow();
+  lignes.forEach(l=>{const art=byId(S.articles,l.art);let q=0;S.chantiers.concat([{id:'DEP'}]).forEach(x=>q+=sq(tot,x.id,l.art));const nq=q+l.qte;art.pu=nq>0?Math.round((q*art.pu+l.qte*l.pu)/nq):l.pu});
+  S.bl.push({id:uid('bl'),num,date:d,fid,lieu,lignes});
+  closeModal();commit();toast('Bon de livraison enregistré, stock mis à jour.');
+};
+function artForm(a){a=a||{};return '<div class="form">'+fld('Désignation','nom',a.nom||'',{full:true})+fld('Unité','unite',a.unite||'',{hint:'sac, m³, barre, litre…'})+fld('Prix unitaire, MRU','pu',a.pu!=null?a.pu:'',{dec:1})+fld('Seuil d’alerte du dépôt','seuilD',a.seuilD!=null?a.seuilD:0,{dec:1})+sel('Fournisseur habituel','fid',[['','—']].concat(S.fournisseurs.map(f=>[f.id,f.nom])),a.fid||'')+'</div>'}
+ACT['new-art']=()=>openModal('Nouvel article',artForm(),cancelBtn+'<button class="btn primary" data-act="sv-art">Créer</button>');
+ACT['edit-art']=el=>openModal('Modifier l’article',artForm(byId(S.articles,el.dataset.id)),cancelBtn+'<button class="btn primary" data-act="sv-art" data-id="'+el.dataset.id+'">Enregistrer</button>');
+ACT['sv-art']=el=>{
+  const id=el.dataset.id,nom=gv('nom'),u=gv('unite'),pu=gn('pu'),sd=gn('seuilD');
+  if(!nom)return fail('La désignation est obligatoire.','nom');
+  if(S.articles.some(a=>a.id!==id&&a.nom.toLowerCase()===nom.toLowerCase()))return fail('Un article porte déjà ce nom.','nom');
+  if(!u)return fail('L’unité est obligatoire.','unite');
+  if(!isFinite(pu)||pu<0)return fail('Prix : nombre positif ou nul attendu.','pu');
+  if(!isFinite(sd)||sd<0)return fail('Seuil : nombre positif ou nul attendu.','seuilD');
+  if(id){Object.assign(byId(S.articles,id),{nom,unite:u,pu:Math.round(pu),seuilD:sd,fid:gv('fid')})}
+  else S.articles.push({id:uid('a'),nom,unite:u,pu:Math.round(pu),seuilD:sd,fid:gv('fid')});
+  closeModal();commit();toast('Article enregistré.');
+};
+
+/* pointage */
+function ptCheck(w,d){
+  const c=chOf(U.pc);
+  if(!w||!w.actif)return 'Ouvrier introuvable ou inactif.';
+  if(!validDate(d)||d>T0f())return 'Le pointage ne peut pas être daté dans le futur.';
+  if(!c||c.statut!=='cours')return 'Choisissez un chantier en cours.';
+  if(d<c.debut)return 'Pointage antérieur au début du chantier ('+fd(c.debut)+').';
+  return '';
+}
+ACT.pt=el=>{
+  const w=ouv(el.dataset.o),d=U.pd,s=el.dataset.s,e=ptCheck(w,d);if(e)return toast(e,true);
+  const r=S.pointages.find(p=>p.date===d&&p.oid===w.id);
+  if(r&&r.cid!==U.pc)return toast(w.nom+' est déjà pointé le '+fd(d)+' sur '+lieuCourt(r.cid)+' : un seul pointage par jour.',true);
+  if(r&&r.st===s)S.pointages=S.pointages.filter(p=>p!==r);
+  else if(r){r.st=s;if(s==='absent')r.hs=0}
+  else S.pointages.push({id:uid('p'),date:d,oid:w.id,cid:U.pc,st:s,hs:0,taux:w.taux});
+  commit();
+};
+ACT.hs=el=>{
+  const w=ouv(el.dataset.o),r=S.pointages.find(p=>p.date===U.pd&&p.oid===el.dataset.o&&p.cid===U.pc),v=pnum(el.value);
+  if(!r||r.st==='absent'){render();return toast('Pointez d’abord l’ouvrier présent.',true)}
+  if(!isFinite(v)||v<0||v>12){render();return toast('Heures supplémentaires : entre 0 et 12 h.',true)}
+  r.hs=Math.round(v*2)/2;commit();
+};
+ACT['pt-all']=()=>{
+  const d=U.pd;let n=0;
+  S.ouvriers.filter(w=>w.actif&&(U.pall||w.cid===U.pc)).forEach(w=>{
+    if(S.pointages.some(p=>p.date===d&&p.oid===w.id))return;
+    if(ptCheck(w,d))return;
+    S.pointages.push({id:uid('p'),date:d,oid:w.id,cid:U.pc,st:'present',hs:0,taux:w.taux});n++;
+  });
+  if(!n)return toast(ptCheck(ouv('o1'),d)||'Tous les ouvriers de la liste sont déjà pointés.',true);
+  commit();toast(n+' ouvrier'+(n>1?'s':'')+' marqué'+(n>1?'s':'')+' présent'+(n>1?'s':'')+'.');
+};
+function ouvForm(w){
+  w=w||{};
+  return '<div class="form">'+fld('Nom (fictif)','nom',w.nom||'',{full:true})+sel('Métier','metier',METIERS.map(x=>[x,x]),w.metier||'manœuvre',{chg:'taux'})+sel('Statut','statut',[['journalier','Journalier'],['permanent','Permanent']],w.statut||'journalier')+fld('Taux journalier, MRU','taux',w.taux!=null?w.taux:TAUX['manœuvre'],{dec:1})+sel('Chantier habituel','cid',[['','Volant (aucun)']].concat(S.chantiers.filter(c=>c.statut!=='termine').map(c=>[c.id,c.code+' · '+c.nom])),w.cid||'')+(w.id?sel('État','actif',[['1','Actif'],['0','Inactif']],w.actif?'1':'0'):'')+'</div>';
+}
+CHG.taux=()=>{const t=$('#modalRoot [name="taux"]');if(t&&!$('#modalRoot [name="actif"]'))t.value=TAUX[gv('metier')]||''};
+ACT['new-ouv']=()=>openModal('Nouvel ouvrier',ouvForm(),cancelBtn+'<button class="btn primary" data-act="sv-ouv">Créer</button>');
+ACT['edit-ouv']=el=>openModal('Modifier l’ouvrier',ouvForm(ouv(el.dataset.id)),cancelBtn+'<button class="btn primary" data-act="sv-ouv" data-id="'+el.dataset.id+'">Enregistrer</button>');
+ACT['sv-ouv']=el=>{
+  const id=el.dataset.id,nom=gv('nom'),tx=gn('taux');
+  if(!nom)return fail('Le nom est obligatoire.','nom');
+  if(S.ouvriers.some(w=>w.id!==id&&w.nom.toLowerCase()===nom.toLowerCase()))return fail('Un ouvrier porte déjà ce nom.','nom');
+  if(!isFinite(tx)||tx<=0)return fail('Le taux journalier doit être strictement positif.','taux');
+  const o={nom,metier:gv('metier'),statut:gv('statut'),taux:Math.round(tx),cid:gv('cid')};
+  if(id){const w=ouv(id);Object.assign(w,o);w.actif=gv('actif')!=='0'}else S.ouvriers.push(Object.assign({id:uid('o'),actif:true},o));
+  closeModal();commit();toast('Ouvrier enregistré (les pointages passés gardent leur ancien taux).');
+};
+
+/* devis */
+function bpForm(b){b=b||{};return '<div class="form">'+fld('Code','code',b.code||('BP-'+String(S.bordereau.length+1).padStart(3,'0')))+fld('Famille','famille',b.famille||'')+fld('Ouvrage','lib',b.lib||'',{full:true})+fld('Unité','unite',b.unite||'')+fld('Prix unitaire HT, MRU','pu',b.pu!=null?b.pu:'',{dec:1})+'</div>'}
+ACT['new-bp']=()=>openModal('Nouvel ouvrage',bpForm(),cancelBtn+'<button class="btn primary" data-act="sv-bp">Créer</button>');
+ACT['edit-bp']=el=>openModal('Modifier l’ouvrage',bpForm(byId(S.bordereau,el.dataset.id)),cancelBtn+'<button class="btn primary" data-act="sv-bp" data-id="'+el.dataset.id+'">Enregistrer</button>');
+ACT['sv-bp']=el=>{
+  const id=el.dataset.id,code=gv('code'),lib=gv('lib'),u=gv('unite'),pu=gn('pu');
+  if(!code)return fail('Le code est obligatoire.','code');
+  if(S.bordereau.some(b=>b.id!==id&&b.code.toLowerCase()===code.toLowerCase()))return fail('Ce code existe déjà.','code');
+  if(!lib)return fail('La désignation de l’ouvrage est obligatoire.','lib');
+  if(!u)return fail('L’unité est obligatoire.','unite');
+  if(!isFinite(pu)||pu<0)return fail('Prix : nombre positif ou nul attendu.','pu');
+  const o={code,famille:gv('famille'),lib,unite:u,pu:Math.round(pu)};
+  if(id)Object.assign(byId(S.bordereau,id),o);else S.bordereau.push(Object.assign({id:uid('bp')},o));
+  closeModal();commit();toast('Ouvrage enregistré (les devis existants gardent leurs prix).');
+};
+function dvForm(d){d=d||{};return '<div class="form">'+fld('Objet du devis','objet',d.objet||'',{full:true})+fld('Client (nom fictif)','client',d.client||'',{full:true})+fld('Date','date',d.date||T0f(),{type:'date',attrs:'max="'+T0f()+'"'})+fld('Validité, jours','valid',d.valid!=null?d.valid:30,{dec:1})+fld('Taux de TVA, %','tva',d.tva!=null?d.tva:S.params.tva,{dec:1,hint:'CGI 2023, art. 230, à confirmer selon votre régime',full:true})+'</div>'}
+ACT['new-dv']=()=>openModal('Nouveau devis',dvForm(),cancelBtn+'<button class="btn primary" data-act="sv-dv">Créer</button>');
+ACT['edit-dv']=el=>openModal('Modifier le devis',dvForm(byId(S.devis,el.dataset.id)),cancelBtn+'<button class="btn primary" data-act="sv-dv" data-id="'+el.dataset.id+'">Enregistrer</button>');
+ACT['sv-dv']=el=>{
+  const id=el.dataset.id,ob=gv('objet'),cl=gv('client'),d=gv('date'),va=gn('valid'),tv=gn('tva');
+  if(!ob)return fail('L’objet du devis est obligatoire.','objet');
+  if(!cl)return fail('Le client est obligatoire.','client');
+  if(!validDate(d)||d>T0f())return fail('Date invalide ou dans le futur.','date');
+  if(!Number.isInteger(va)||va<1||va>365)return fail('Validité : nombre entier de jours entre 1 et 365.','valid');
+  if(!isFinite(tv)||tv<0||tv>100)return fail('TVA : entre 0 et 100 %.','tva');
+  if(id)Object.assign(byId(S.devis,id),{objet:ob,client:cl,date:d,valid:va,tva:tv});
+  else{
+    let n=S.devis.length+1,num;do{num='D-'+T0f().slice(0,4)+'-'+String(n++).padStart(3,'0')}while(S.devis.some(x=>x.num===num));
+    const nd={id:uid('d'),num,objet:ob,client:cl,date:d,valid:va,statut:'brouillon',tva:tv,chantierId:'',lots:[]};S.devis.push(nd);location.hash='#/devis/detail/'+nd.id;
+  }
+  closeModal();commit();toast('Devis enregistré.');
+};
+ACT['dv-st']=el=>{
+  const d=byId(S.devis,el.dataset.id),s=el.dataset.s;
+  if((s==='envoye'||s==='accepte')&&(devisCalc(d).ht<=0))return toast('Devis vide : ajoutez au moins une ligne chiffrée.',true);
+  d.statut=s;commit();toast('Statut : '+DV_ST[s]+'.');
+};
+ACT['new-dlot']=el=>openModal('Nouveau lot de devis','<div class="form">'+fld('Nom du lot','nom','',{full:true})+'</div>',cancelBtn+'<button class="btn primary" data-act="sv-dlot" data-d="'+el.dataset.d+'">Créer</button>');
+ACT['sv-dlot']=el=>{const nom=gv('nom');if(!nom)return fail('Le nom du lot est obligatoire.','nom');byId(S.devis,el.dataset.d).lots.push({id:uid('dq'),nom,lignes:[]});closeModal();commit()};
+ACT['del-dlot']=el=>ask('Supprimer ce lot et ses lignes ?','ok-del-dlot',{d:el.dataset.d,l:el.dataset.l},'Supprimer');
+ACT['ok-del-dlot']=el=>{const d=byId(S.devis,el.dataset.d);d.lots=d.lots.filter(l=>l.id!==el.dataset.l);closeModal();commit()};
+function dlForm(l){
+  l=l||{};
+  return '<div class="form">'+sel('Ouvrage du bordereau','bp',[['','Ligne libre (hors bordereau)']].concat(S.bordereau.map(b=>[b.id,b.code+' · '+b.lib])),l.bp||'',{full:true,chg:'dl'})+fld('Désignation','des',l.des||'',{full:true})+fld('Unité','u',l.u||'')+fld('Quantité','qte',l.qte!=null?l.qte:'',{dec:1})+fld('Prix unitaire HT, MRU','pu',l.pu!=null?l.pu:'',{dec:1,full:true})+'</div>';
+}
+CHG.dl=()=>{const b=byId(S.bordereau,gv('bp'));if(b){$('#modalRoot [name="des"]').value=b.lib;$('#modalRoot [name="u"]').value=b.unite;$('#modalRoot [name="pu"]').value=b.pu}};
+ACT['new-dl']=el=>openModal('Nouvelle ligne de devis',dlForm(),cancelBtn+'<button class="btn primary" data-act="sv-dl" data-d="'+el.dataset.d+'" data-l="'+el.dataset.l+'">Ajouter</button>');
+ACT['edit-dl']=el=>{const l=byId(byId(S.devis,el.dataset.d).lots,el.dataset.l);openModal('Modifier la ligne',dlForm(byId(l.lignes,el.dataset.id)),cancelBtn+'<button class="btn primary" data-act="sv-dl" data-d="'+el.dataset.d+'" data-l="'+el.dataset.l+'" data-id="'+el.dataset.id+'">Enregistrer</button>')};
+ACT['sv-dl']=el=>{
+  const d=byId(S.devis,el.dataset.d),lot=byId(d.lots,el.dataset.l),des=gv('des'),u=gv('u'),q=gn('qte'),pu=gn('pu');
+  if(!des)return fail('La désignation est obligatoire.','des');
+  if(!u)return fail('L’unité est obligatoire.','u');
+  if(!(q>0)||!isFinite(q))return fail('La quantité doit être strictement positive.','qte');
+  if(!isFinite(pu)||pu<0)return fail('Prix unitaire : nombre positif ou nul attendu.','pu');
+  const o={bp:gv('bp'),des,u,qte:r3(q),pu:Math.round(pu)};
+  if(el.dataset.id)Object.assign(byId(lot.lignes,el.dataset.id),o);else lot.lignes.push(Object.assign({id:uid('dl')},o));
+  closeModal();commit();toast('Ligne enregistrée.');
+};
+ACT['del-dl']=el=>ask('Supprimer cette ligne du devis ?','ok-del-dl',{d:el.dataset.d,l:el.dataset.l,id:el.dataset.id},'Supprimer');
+ACT['ok-del-dl']=el=>{const lot=byId(byId(S.devis,el.dataset.d).lots,el.dataset.l);lot.lignes=lot.lignes.filter(x=>x.id!==el.dataset.id);closeModal();commit()};
+ACT.conv=el=>{
+  const d=byId(S.devis,el.dataset.id),k=devisCalc(d);
+  if(d.statut!=='accepte'||d.chantierId)return toast('Seul un devis accepté et non encore converti peut devenir un chantier.',true);
+  if(!d.lots.length||k.ht<=0)return toast('Devis vide : conversion impossible.',true);
+  openModal('Convertir le devis en chantier','<p class="small muted" style="margin:0 0 12px">Crée un chantier de '+mru(k.ht)+' HT : un lot par lot du devis, une tâche par ligne (poids = montant). Les dates des lots sont réparties dans la durée.</p><div class="form">'+fld('Code du chantier','code','CH-'+pad(S.chantiers.length+1))+fld('Lieu','lieu','',{})+fld('Début prévu','debut',addD(T0f(),7),{type:'date'})+fld('Durée prévue, jours','duree',120,{dec:1})+fld('Budget (coût prévu), % du marché','bud',86,{dec:1,full:true,hint:'à ajuster : estimation interne du coût'})+'</div>',cancelBtn+'<button class="btn primary" data-act="sv-conv" data-id="'+d.id+'">Créer le chantier</button>');
+};
+ACT['sv-conv']=el=>{
+  const d=byId(S.devis,el.dataset.id),k=devisCalc(d),code=gv('code'),debut=gv('debut'),du=gn('duree'),bu=gn('bud');
+  if(d.chantierId)return fail('Ce devis est déjà converti.');
+  if(!code)return fail('Le code est obligatoire.','code');
+  if(S.chantiers.some(c=>c.code.toLowerCase()===code.toLowerCase()))return fail('Ce code de chantier existe déjà.','code');
+  if(!validDate(debut))return fail('Date de début invalide.','debut');
+  if(!Number.isInteger(du)||du<1||du>1500)return fail('Durée : nombre entier de jours entre 1 et 1 500.','duree');
+  if(!isFinite(bu)||bu<=0||bu>100)return fail('Budget : pourcentage entre 1 et 100.','bud');
+  let cum=0;const fin=addD(debut,du-1);
+  const lots=k.lots.map(x=>{
+    const a=addD(debut,Math.floor(du*cum/k.ht)),b0=addD(debut,Math.max(Math.floor(du*(cum+x.st)/k.ht)-1,Math.floor(du*cum/k.ht)));cum+=x.st;
+    const tot=x.l.lignes.reduce((s,l)=>s+Math.round(l.qte*l.pu),0)||1;
+    return {id:uid('l'),nom:x.l.nom,montant:x.st,taches:x.l.lignes.map(l=>({id:uid('t'),nom:l.des,poids:Math.max(1,Math.round(l.qte*l.pu/tot*100)),av:0,dp:a,fp:b0,dr:'',fr:''}))};
+  });
+  const id=uid('ch');
+  S.chantiers.push({id,code,nom:d.objet,moa:d.client,lieu:gv('lieu'),debut,fin,finReelle:'',statut:debut>T0f()?'prepa':'cours',retenue:S.params.retenue,budget:Math.round(k.ht*bu/100),couts:{moAvant:0,matAvant:0,autres:0},prevu:{},lots,journal:[],incidents:[],situations:[]});
+  d.chantierId=id;closeModal();location.hash='#/chantier/'+id;commit();toast('Chantier '+code+' créé depuis le devis '+d.num+'.');
+};
+
+/* paramètres, réinitialisation */
+ACT.settings=()=>openModal('Paramètres','<div class="form">'+fld('Taux de TVA par défaut, %','tva',S.params.tva,{dec:1,hint:'CGI 2023, art. 230 ; assujettissement dès 3 000 000 MRU (art. 211-2) ; à confirmer'})+fld('Retenue de garantie par défaut, %','retenue',S.params.retenue,{dec:1,hint:'plafond 5 % en marchés publics (décret 2022-083, art. 98) ; paramétrable'})+fld('Majoration des heures supplémentaires, %','majHS',S.params.majHS,{dec:1,hint:'<b>[À VÉRIFIER]</b> : le Code du travail (art. 172) ne fixe pas le taux ; valeur d’exemple'})+fld('Heures par jour de travail','hJour',S.params.hJour,{dec:1})+fld('Seuil chantier : jours de couverture','couv',S.params.couv,{dec:1,full:true,hint:'alerte si le stock d’un chantier couvre moins de ces jours de consommation'})+'</div>',cancelBtn+'<button class="btn primary" data-act="sv-settings">Enregistrer</button>');
+ACT['sv-settings']=()=>{
+  const v={tva:gn('tva'),retenue:gn('retenue'),majHS:gn('majHS'),hJour:gn('hJour'),couv:gn('couv')};
+  const lim={tva:[0,100],retenue:[0,100],majHS:[0,300],hJour:[1,24],couv:[0,60]};
+  for(const k of Object.keys(v))if(!isFinite(v[k])||v[k]<lim[k][0]||v[k]>lim[k][1])return fail('Valeur hors limites ('+lim[k][0]+' à '+lim[k][1]+').',k);
+  Object.assign(S.params,v);closeModal();commit();toast('Paramètres enregistrés.');
+};
+ACT.reset=()=>ask('Réinitialiser la démonstration ? Toutes vos saisies seront remplacées par le jeu de données fictives d’origine.','ok-reset',{},'Réinitialiser');
+function doReset(){lsDel();S=seed();save();U.pd='';U.pc='';U.rd='';U.rp={};U.sl='DEP';U.ec='';}
+ACT['ok-reset']=()=>{doReset();closeModal();document.body.classList.remove('rec');location.hash='#/dashboard';render();toast('Démonstration réinitialisée.')};
+ACT['reset-now']=()=>{doReset();document.body.classList.remove('rec');location.hash='#/dashboard';render()};
+
+/* ---------- rapports ---------- */
+function sTop(title,sub,warn){
+  return '<div class="sh-top"><div><b>BâtiDémo SARL</b> (entreprise fictive)<small>Nouakchott · démonstration Integra Solutions</small></div><div style="text-align:right"><b>'+fd(TODAY())+'</b><small>Date d’édition</small></div></div><h2>'+esc(title)+'</h2><div class="sm">'+sub+'</div><div class="warnbox" style="margin-top:8px">'+warn+'</div>';
+}
+const sTbl=(cols,rows,cls)=>'<div class="scroll"><table class="'+(cls||'')+'"><thead><tr>'+cols.map(c=>'<th class="'+(c[1]||'')+'">'+esc(c[0])+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.map((c,i)=>'<td class="'+(cols[i][1]||'')+'">'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const kv=a=>'<div class="kv">'+a.map(x=>'<div><span>'+esc(x[0])+' :</span> <b>'+x[1]+'</b></div>').join('')+'</div>';
+const WARN_INT='Document de travail interne, données fictives de démonstration. Il ne remplace pas la situation certifiée du maître d’œuvre.';
+function repHebdo(id,d){
+  const c=chOf(id),[w0,w1]=weekRange(d),T0=TODAY(),end=w1>T0?T0:w1;
+  const pts=S.pointages.filter(p=>p.cid===c.id&&p.date>=w0&&p.date<=end);
+  const co=chCosts(c),av=chAv(c);
+  const lots=c.lots.map(l=>[esc(l.nom),mn(l.montant),pc(lotAv(l)),String(l.taches.filter(t=>t.fp<T0&&t.av<100).length)]);
+  const act=[];c.lots.forEach(l=>l.taches.forEach(t=>{if(t.av>0&&t.av<100||t.fp<T0&&t.av<100)act.push([esc(l.nom+' : '+t.nom),pc(t.av),fd(t.fp),t.fp<T0?'En retard':'Dans les délais'])}));
+  const jr=c.journal.filter(j=>j.date>=w0&&j.date<=end).sort((a,b)=>a.date<b.date?-1:1).map(j=>[fd(j.date),esc(j.meteo),String(j.effectif),esc(j.faits),String(j.photos)]);
+  const ws={};pts.forEach(p=>{const w=ws[p.oid]||(ws[p.oid]={j:0,h:0});w.j+=jours(p);w.h+=jours(p)?p.hs:0});
+  const days=Object.values(ws).reduce((s,w)=>s+w.j,0),hs=Object.values(ws).reduce((s,w)=>s+w.h,0),mo=pts.reduce((s,p)=>s+pAmt(p),0);
+  const mat={};S.conso.filter(x=>x.lieu===c.id&&x.date>=w0&&x.date<=end).forEach(x=>{const m=mat[x.art]||(mat[x.art]={q:0,v:0});m.q+=x.qte;m.v+=Math.round(x.qte*x.pu)});
+  const mrows=Object.keys(mat).map(a=>[esc(byId(S.articles,a).nom),qf(mat[a].q)+' '+esc(byId(S.articles,a).unite),mn(mat[a].v)]);
+  const inc=c.incidents.filter(i=>i.statut==='ouvert'||(i.date>=w0&&i.date<=end)).map(i=>[fd(i.date),esc(i.gravite),esc(i.texte),esc(i.statut)]);
+  return '<div class="sheet">'+sTop('Rapport hebdomadaire de chantier','Semaine du '+fd(w0)+' au '+fd(w1)+(w1>T0?' (arrêté au '+fd(T0)+')':''),WARN_INT)+
+    kv([['Chantier',esc(c.code+' · '+c.nom)],['Maître d’ouvrage (fictif)',esc(c.moa)],['Lieu',esc(c.lieu)],['Marché HT',mru(chMarche(c))],['Avancement réel',pc(av)],['Avancement attendu',pc(chTheo(c))],['Fin prévue',fd(c.fin)],['Coût réel / budget',mru(co.tot)+' / '+mru(c.budget)]])+
+    (chLate(c)?'<div class="warnbox">Alerte : '+esc(chLate(c))+'</div>':'')+
+    '<h3>Avancement par lot</h3>'+sTbl([['Lot'],['Montant HT (MRU)','r'],['Avancement','r'],['Tâches en retard','r']],lots.map(r=>[r[0],r[1],r[2],r[3]]))+
+    '<h3>Tâches en cours ou en retard</h3>'+(act.length?sTbl([['Tâche'],['Avancement','r'],['Fin prévue'],['État']],act.map(r=>[r[0],r[1],r[2],r[3]])):'<p class="sm">Aucune tâche en cours.</p>')+
+    '<h3>Journal de la semaine</h3>'+(jr.length?sTbl([['Date'],['Météo'],['Effectif','r'],['Faits'],['Photos','r']],jr):'<p class="sm">Aucune entrée de journal sur la semaine.</p>')+
+    '<h3>Main-d’œuvre</h3><p>'+Object.keys(ws).length+' ouvriers pointés, '+qf(days)+' jours, '+qf(hs)+' h supplémentaires, montant indicatif '+mru(mo)+' (estimation interne, pas une paie).</p>'+
+    '<h3>Matériaux consommés</h3>'+(mrows.length?sTbl([['Matériau'],['Quantité','r'],['Valeur (MRU)','r']],mrows):'<p class="sm">Aucune consommation sur la semaine.</p>')+
+    '<h3>Incidents</h3>'+(inc.length?sTbl([['Date'],['Gravité'],['Description'],['État']],inc):'<p class="sm">Aucun incident ouvert ni signalé sur la semaine.</p>')+
+    '<div class="sig"><div>Chef de chantier (nom, visa)</div><div>Conducteur de travaux (nom, visa)</div></div><div class="ft">Rapport préparé avec l’outil de démonstration Integra Solutions. Données fictives.</div></div>';
+}
+function repPoint(cid,from,to){
+  const days=dayList(from,to),ws=recapData(from,to,cid),ids=Object.keys(ws).sort((a,b)=>ouv(a).nom<ouv(b).nom?-1:1);
+  let tj=0,th=0,tm=0;
+  const rows=ids.map(id=>{const w=ouv(id),x=ws[id],m=x.b+x.h;tj+=x.j;th+=x.hs;tm+=m;
+    return [esc(w.nom)+'<br><span class="sm">'+esc(w.metier)+' · '+w.statut+'</span>'].concat(days.map(d=>{const p=x.p[d];return p?(p.st==='present'?'P':p.st==='demi'?'½':'A'):''})).concat([qf(x.j),qf(x.hs),mn(Math.round(m/(x.j||1))),mn(m)]);
+  });
+  rows.push(Object.assign(['<b>Total</b>'].concat(days.map(()=>'')).concat([qf(tj),qf(th),'',mn(tm)]),{cls:'tot'}));
+  const cols=[['Ouvrier','n']].concat(days.map(d=>[d.slice(8)])).concat([['Jours','r'],['H. sup.','r'],['Taux moy.','r'],['Montant (MRU)','r']]);
+  const ch=cid==='all'?'Tous les chantiers':(chOf(cid)?chOf(cid).code+' · '+chOf(cid).nom:'');
+  return '<div class="sheet">'+sTop('État de pointage','Période du '+fd(from)+' au '+fd(to)+' · '+esc(ch),'Estimation interne, ce n’est pas une paie officielle : montant = taux journalier × jours (+ heures supplémentaires majorées de '+pc(S.params.majHS)+', taux [À VÉRIFIER], le Code du travail art. 172 ne le fixe pas). Aucune cotisation CNSS, aucun impôt, aucun congé. Données fictives.')+
+    '<p class="sm">P : présent · ½ : demi-journée · A : absent · vide : non pointé</p>'+(ids.length?'<div class="scroll"><table class="mx"><thead><tr>'+cols.map((c,i)=>'<th class="'+(c[1]||'')+'">'+esc(c[0])+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.map((c,i)=>'<td class="'+(i===0?'n':'')+'">'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p>Aucun pointage sur la période.</p>')+
+    '<div class="sig"><div>Chef d’équipe (nom, visa)</div><div>Conducteur de travaux (nom, visa)</div></div><div class="ft">État préparé avec l’outil de démonstration Integra Solutions. Données fictives.</div></div>';
+}
+function repStock(l){
+  const m=stockNow(),lieux=l==='all'?['DEP'].concat(chCours().map(c=>c.id)):[l];let tot=0;
+  const secs=lieux.map(x=>{
+    const arts=S.articles.filter(a=>sq(m,x,a.id)>0||stState(m,x,a.id)==='bas');let sv=0;
+    const rows=arts.map(a=>{const q=sq(m,x,a.id),v=Math.round(q*a.pu);sv+=v;return [esc(a.nom),esc(a.unite),qf(q),mn(a.pu),mn(v),stState(m,x,a.id)==='bas'?'Sous le seuil':'OK']});
+    tot+=sv;rows.push(Object.assign(['<b>Valeur du lieu</b>','','','',mn(sv),''],{cls:'tot'}));
+    return '<h3>'+esc(lieuNom(x))+'</h3>'+sTbl([['Matériau'],['Unité'],['Quantité','r'],['PU moyen','r'],['Valeur (MRU)','r'],['État']],rows);
+  }).join('');
+  return '<div class="sheet">'+sTop('État de stock de matériaux','Situation au '+fd(TODAY())+' · '+(l==='all'?'tous les lieux':esc(lieuNom(l))),WARN_INT+' Valeur au prix unitaire moyen indicatif.')+secs+(lieux.length>1?'<p><b>Valeur totale du stock : '+mru(tot)+'</b></p>':'')+'<div class="ft">Seuil du dépôt : quantité minimale ; seuil d’un chantier : moins de '+S.params.couv+' jours de consommation. Données fictives.</div></div>';
+}
+function repSit(id,n){
+  const c=chOf(id),i=c.situations.findIndex(s=>s.n===n);if(i<0)return '<div class="sheet">Situation introuvable.</div>';
+  const s=c.situations[i],k=sitCalc(c,i);
+  const rows=c.lots.map((l,j)=>[esc(l.nom),mn(l.montant),(s.av[l.id]||0)+' %',mn(k.cu[j]),mn(k.pr[j]),mn(k.cu[j]-k.pr[j])]);
+  rows.push(Object.assign(['<b>Total HT</b>',mn(chMarche(c)),'',mn(k.cumul),mn(k.prevC),mn(k.periode)],{cls:'tot'}));
+  return '<div class="sheet">'+sTop('Situation de travaux n° '+s.n,esc(c.code+' · '+c.nom)+' · du '+fd(s.date),'Projet de situation préparé par l’entreprise, à faire valider par le maître d’œuvre ; il ne vaut pas certificat de paiement. Données fictives.')+
+    kv([['Maître d’ouvrage (fictif)',esc(c.moa)],['Lieu',esc(c.lieu)],['Marché HT',mru(chMarche(c))],['Date de la situation',fd(s.date)]])+
+    '<h3>Décompte par lot</h3>'+sTbl([['Lot'],['Marché HT','r'],['Cumul %','r'],['Cumul HT','r'],['Précédent HT','r'],['Période HT','r']],rows)+
+    '<h3>Calcul à payer</h3>'+sTbl([['Désignation'],['Montant (MRU)','r']],[['Montant cumulé HT',mn(k.cumul)],['Retenue de garantie cumulée ('+pc(s.ret)+', plafond 5 % : décret 2022-083 art. 98)','− '+mn(k.ret)],['Net cumulé HT',mn(k.netCum)],['Net cumulé de la situation précédente',mn(k.prevNet)],Object.assign(['Net HT de la situation',mn(k.net)],{cls:'tot'}),['TVA ('+pc(s.tva)+', CGI art. 230)',mn(k.tva)],Object.assign(['Net TTC de la situation',mn(k.ttc)],{cls:'tot'})])+
+    '<div class="sig"><div>Entreprise (nom, cachet, signature)</div><div>Maître d’œuvre (visa, date)</div></div><div class="ft">La révision de prix et les éventuelles avances ne sont pas traitées par la démonstration.</div></div>';
+}
+function repDevis(id){
+  const d=byId(S.devis,id),k=devisCalc(d);
+  const secs=k.lots.map(x=>'<h3>'+esc(x.l.nom)+'</h3>'+sTbl([['Désignation'],['Unité'],['Qté','r'],['PU HT','r'],['Montant HT','r']],x.l.lignes.map(l=>[esc(l.des),esc(l.u),qf(l.qte),mn(l.pu),mn(Math.round(l.qte*l.pu))]).concat([Object.assign(['<b>Sous-total '+esc(x.l.nom)+'</b>','','','',mn(x.st)],{cls:'tot'})]))).join('');
+  return '<div class="sheet">'+sTop('Devis quantitatif et estimatif '+d.num,esc(d.objet),'Devis de démonstration, données fictives : montants et prix non contractuels. TVA : CGI 2023 art. 230, à confirmer selon le régime du client.')+
+    kv([['Client (fictif)',esc(d.client)],['Date',fd(d.date)],['Validité',d.valid+' jours (jusqu’au '+fd(addD(d.date,d.valid))+')'],['Statut',DV_ST[d.statut]]])+secs+
+    sTbl([['Récapitulatif'],['Montant (MRU)','r']],[['Total HT',mn(k.ht)],['TVA ('+pc(d.tva)+', CGI art. 230)',mn(k.tva)],Object.assign(['Total TTC',mn(k.ttc)],{cls:'tot'})])+
+    '<div class="sig"><div>Pour l’entreprise (nom, cachet, signature)</div><div>Bon pour accord du client (date, signature)</div></div><div class="ft">Prix en MRU, hors taxes sauf mention contraire. Quantités estimatives, à confirmer au métré.</div></div>';
+}
+function showReport(html,title){
+  openModal(title,html,cancelBtn.replace('Annuler','Fermer')+'<button class="btn primary" data-act="print">'+ic('print','sm')+'Imprimer</button>',{cls:'wide',nofocus:true});
+}
+ACT.print=()=>{fillPrint();window.print()};
+function fillPrint(){const s=$('#modalRoot .sheet');$('#printRoot').innerHTML=s?s.outerHTML:''}
+window.addEventListener('beforeprint',fillPrint);
+ACT.rep=el=>{
+  const r=el.dataset.r,fromR=el.dataset.from==='rapports',R=U.rp,T0=TODAY();
+  try{
+    if(r==='hebdo'){const id=fromR?R.h:el.dataset.id;showReport(repHebdo(id,fromR?R.hd:T0),'Rapport hebdomadaire')}
+    else if(r==='point'){const id=fromR?R.pc:el.dataset.id;const [a,b]=periodOf();showReport(repPoint(id||'all',a,b),'État de pointage')}
+    else if(r==='stock'){showReport(repStock(fromR?R.sl:el.dataset.id),'État de stock')}
+    else if(r==='sit'){const c=chOf(fromR?R.sc:el.dataset.id);const n=el.dataset.n?+el.dataset.n:(R.sn&&c.situations.some(s=>String(s.n)===String(R.sn))?+R.sn:c.situations.length);showReport(repSit(c.id,n),'Situation de travaux')}
+    else if(r==='devis'){showReport(repDevis(fromR?R.dv:el.dataset.id),'Fiche de devis')}
+  }catch(e){toast('Rapport impossible : données incomplètes.',true)}
+};
+
+/* ---------- rendu ---------- */
+let lastHash=null;
+function navCounts(){
+  const m=stockNow(),np=S.ouvriers.filter(w=>w.actif&&!S.pointages.some(p=>p.date===TODAY()&&p.oid===w.id)).length;
+  return {chantiers:chCours().length,stock:lowStock(m).length,pointage:np,devis:S.devis.filter(d=>d.statut==='envoye').length};
+}
+function render(){
+  if(!S)return recovery();
+  try{
+    const h=(location.hash||'#/dashboard').replace(/^#\/?/,'').split('/'),p=h[0]||'dashboard';
+    const cnt=navCounts();
+    $('#nav').innerHTML=NAV.map(n=>'<a href="#/'+n[0]+'" class="'+(n[0]===p||(p==='chantier'&&n[0]==='chantiers')?'active':'')+'"'+(n[0]===p?' aria-current="page"':'')+'>'+ic(n[2])+'<span>'+n[1]+'</span>'+(cnt[n[0]]?'<span class="cnt">'+cnt[n[0]]+'</span>':'')+'</a>').join('');
+    $('#bnav').innerHTML=NAV.map(n=>'<a href="#/'+n[0]+'" class="'+(n[0]===p||(p==='chantier'&&n[0]==='chantiers')?'active':'')+'">'+ic(n[2])+'<span>'+({dashboard:'Accueil',chantiers:'Chantiers',stock:'Stock',pointage:'Pointage',devis:'Devis',rapports:'Rapports'})[n[0]]+'</span>'+((n[0]==='stock'&&cnt.stock)?'<span class="cnt">'+cnt.stock+'</span>':'')+'</a>').join('');
+    let v;
+    if(p==='chantiers')v=vChList();else if(p==='chantier')v=vChantier(h[1],h[2]);else if(p==='stock')v=vStock(h[1]);else if(p==='pointage')v=vPointage(h[1]);
+    else if(p==='devis')v=h[1]==='detail'?vDevisDetail(h[2]):vDevis(h[1]);else if(p==='rapports')v=vRapports();else v=vDash();
+    const brand='<div class="mobile-brand"><div class="logo"><span class="logo-mark"><svg class="ico"><use href="#i-site"/></svg></span><span>BâtiDémo SARL<small>Entreprise fictive</small></span></div><span class="demo-badge">Données fictives</span></div>';
+    const foot='<div class="foot"><span>Démonstration Integra Solutions : toutes les données sont fictives. Montants en MRU. Outil de préparation, pas une paie ni une comptabilité.'+(storageOK?'':' <b class="bad">Enregistrement du navigateur indisponible : les saisies seront perdues à la fermeture.</b>')+'</span><span class="btns"><button class="btn sm text" data-act="settings">Paramètres</button><button class="btn sm text danger" data-act="reset">Réinitialiser</button></span></div>';
+    const y=window.scrollY;
+    $('#main').innerHTML=brand+'<div class="wrap">'+v+foot+'</div>';
+    document.title=({dashboard:'Tableau de bord',chantiers:'Chantiers',chantier:'Fiche chantier',stock:'Stock',pointage:'Pointage',devis:'Devis',rapports:'Rapports'})[p||'dashboard']+' – Chantiers BTP (démo) – Integra Solutions';
+    if(lastHash!==location.hash){window.scrollTo(0,0);lastHash=location.hash}else window.scrollTo(0,y);
+  }catch(e){
+    console.error(e);S=null;recovery('Une erreur d’affichage est survenue.');
+  }
+}
+function recovery(msg){
+  document.body.classList.add('rec');
+  $('#main').innerHTML='<div class="recov"><div class="card"><h1>Données illisibles</h1><p>'+esc(msg||'Les données de démonstration enregistrées dans ce navigateur sont incomplètes ou ont été modifiées. Elles ne peuvent pas être affichées sans risque.')+'</p><p>Vous pouvez réinitialiser la démonstration : le jeu de données fictives d’origine sera recréé. Vos saisies locales seront perdues.</p><div class="btns"><button class="btn primary" data-act="reset-now">Réinitialiser la démonstration</button></div></div></div>';
+}
+
+/* ---------- événements ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  if(el.tagName==='INPUT')return;
+  const a=el.dataset.act;
+  if(a==='ovl'&&e.target!==el)return;
+  if(ACT[a])ACT[a](el,e);
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset&&el.dataset.act==='hs'){ACT.hs(el);return}
+  if(el.dataset&&el.dataset.ui){
+    const k=el.dataset.ui;
+    if(k==='pall')U.pall=el.checked;else U[k]=el.value;
+    if((k==='pd'||k==='rd')&&(!validDate(el.value)||el.value>TODAY())){U[k]='';toast('Date invalide ou dans le futur.',true)}
+    render();return;
+  }
+  if(el.dataset&&el.dataset.uir){U.rp[el.dataset.uir]=el.value;if(el.dataset.uir==='sc')U.rp.sn='';render();return}
+  if(el.dataset&&el.dataset.chg&&CHG[el.dataset.chg])CHG[el.dataset.chg](el);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modalRoot .overlay'))closeModal()});
+window.addEventListener('hashchange',()=>{closeModal();render()});
+window.addEventListener('error',()=>{});
+if(load())render();else recovery();
+})();
+</script>
+</body>
+</html>
